@@ -1,3 +1,4 @@
+import { ambilLayoutDfrobotWater, ambilRentangDfrobotWater } from "./dfrobotWaterSensorsConfig";
 import { ambilLayoutCustomHardware, ambilRentangCustomHardware } from "./CustomHardwareVisualsJgaRainSoil";
 // app/components/simulator/pinoutDefinitions.ts
 
@@ -31,6 +32,8 @@ export interface KonfigurasiRentangKomponen {
 }
 
 export function ambilKonfigurasiRentangKomponen(tipe: string): KonfigurasiRentangKomponen {
+  const dfrobotRentang = ambilRentangDfrobotWater(tipe);
+  if (dfrobotRentang) return dfrobotRentang;
   const customRentang = ambilRentangCustomHardware(tipe);
   if (customRentang) return customRentang;
   switch (tipe) {
@@ -424,6 +427,8 @@ const ARDUINO_PINS_BAWAH: Omit<TitikPinFisik, "x" | "y" | "sisi" | "nomorPin">[]
 ];
 
 export function ambilLayoutFisikKomponen(tipe: string): LayoutFisikKomponen {
+  const dfrobotLayout = ambilLayoutDfrobotWater(tipe);
+  if (dfrobotLayout) return dfrobotLayout;
   const customLayout = ambilLayoutCustomHardware(tipe);
   if (customLayout) return customLayout;
   // 1. ESP32-C6 DevKitC-1 (30 Pin Fisik: 15 Kiri & 15 Kanan)
