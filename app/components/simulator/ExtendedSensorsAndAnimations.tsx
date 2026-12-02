@@ -1,6 +1,6 @@
-// app/components/simulator/ExtendedSensorsAndAnimations.tsx
 "use client";
-
+import { DAFTAR_TIPE_CUSTOM_BARU, PALET_CUSTOM_3_HARDWARE, VisualCustomHardwareRealistis } from "./CustomHardwareVisualsJgaRainSoil";
+// app/components/simulator/ExtendedSensorsAndAnimations.tsx
 import React, { useState } from "react";
 
 export interface ItemPaletTambahan {
@@ -23,7 +23,7 @@ export const DAFTAR_SUB_KATEGORI_SENSOR = [
   "Daya & Listrik AC",
 ] as const;
 
-export const TAMBAHAN_PALET_SENSOR_LENGKAP: ItemPaletTambahan[] = [
+const _PALET_BASE_EXT: ItemPaletTambahan[] = [
   {
     tipe: "sensor_npk",
     label: "Sensor Pupuk NPK Tanah",
@@ -227,6 +227,7 @@ export function apakahKomponenVisualKustom(tipe: string): boolean {
 }
 
 export function apakahSensorTambahanBaru(tipe: string): boolean {
+  if ((DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(tipe)) return true;
   return apakahKomponenVisualKustom(tipe);
 }
 
@@ -1487,3 +1488,4 @@ export function ExtendedSensorLiveOverlay({
 
   return null;
 }
+export const TAMBAHAN_PALET_SENSOR_LENGKAP = [...PALET_CUSTOM_3_HARDWARE, ..._PALET_BASE_EXT];

@@ -1,3 +1,4 @@
+import { ambilLayoutCustomHardware, ambilRentangCustomHardware } from "./CustomHardwareVisualsJgaRainSoil";
 // app/components/simulator/pinoutDefinitions.ts
 
 export interface TitikPinFisik {
@@ -30,6 +31,8 @@ export interface KonfigurasiRentangKomponen {
 }
 
 export function ambilKonfigurasiRentangKomponen(tipe: string): KonfigurasiRentangKomponen {
+  const customRentang = ambilRentangCustomHardware(tipe);
+  if (customRentang) return customRentang;
   switch (tipe) {
     case "dht22":
       return {
@@ -421,6 +424,8 @@ const ARDUINO_PINS_BAWAH: Omit<TitikPinFisik, "x" | "y" | "sisi" | "nomorPin">[]
 ];
 
 export function ambilLayoutFisikKomponen(tipe: string): LayoutFisikKomponen {
+  const customLayout = ambilLayoutCustomHardware(tipe);
+  if (customLayout) return customLayout;
   // 1. ESP32-C6 DevKitC-1 (30 Pin Fisik: 15 Kiri & 15 Kanan)
   if (tipe === "esp32_c6") {
     const pinsKiri: TitikPinFisik[] = ESP32_C6_PINS_KIRI.map((p, i) => ({

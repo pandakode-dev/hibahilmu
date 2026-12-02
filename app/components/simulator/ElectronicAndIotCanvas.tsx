@@ -1628,6 +1628,8 @@ void loop() {
                 wokwi: (prev.wokwi || []).map((n) => {
                   const tp = (n.tipe || "").toLowerCase();
                   const lb = (n.label || "").toLowerCase();
+                  if (tp.includes("rain_drop")) { return { ...n, nyala: true, nilaiSensor: aktifkanPemicu ? 0 : 75 }; }
+                  if (tp.includes("capacitive_soil")) { return { ...n, nyala: true, nilaiSensor: aktifkanPemicu ? 10 : 78 }; }
                   if (tp.includes("ldr") || lb.includes("ldr")) {
                     return { ...n, nyala: true, nilaiSensor: aktifkanPemicu ? 120 : 850 };
                   }

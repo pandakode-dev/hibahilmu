@@ -1,3 +1,4 @@
+import { PROYEK_21_SMART_IRRIGATION_SYSTEM } from "./tutorialProject21SmartIrrigation";
 // app/components/simulator/tutorialProjectsData.ts
 
 import { NodeKomponenKanvas, KabelKoneksiItem } from "./ElectronicAndIotCanvas";
@@ -682,6 +683,7 @@ export const DAFTAR_TUTORIAL_PROJECT_WOKWI: PresetTutorialProject[] = [
   ...DAFTAR_7_AWAL,
   ...TUTORIAL_PROJECTS_PART2_8_TO_14,
   ...TUTORIAL_PROJECTS_PART3_15_TO_20,
+  PROYEK_21_SMART_IRRIGATION_SYSTEM,
 ];
 export const TUTORIAL_PROJECTS_7_LENGKAP = DAFTAR_TUTORIAL_PROJECT_WOKWI;
 export type TutorialProjectTemplate = PresetTutorialProject;

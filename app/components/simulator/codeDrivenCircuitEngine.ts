@@ -263,7 +263,7 @@ export function evaluasiRangkaianBerdasarkanKode(
       TIPE_MCU_LIST.includes(n.tipe) ||
       tp.includes("ldr") ||
       tp.includes("rfid") ||
-      tp.includes("soil") ||
+      tp.includes("soil") || tp.includes("rain_drop") || tp.includes("capacitive_soil") ||
       tp.includes("tanah") ||
       tp.includes("dht") ||
       tp.includes("flame") ||
@@ -297,6 +297,17 @@ export function evaluasiRangkaianBerdasarkanKode(
       return { ...n, nyala: false };
     }
 
+        const sRain = nodesMentah.find((x) => x.tipe === "rain_drop_yl83" || x.label.toLowerCase().includes("rain"));
+    const sCapSoil = nodesMentah.find((x) => x.tipe === "capacitive_soil_v12" || x.label.toLowerCase().includes("capacitive"));
+    if (sRain && sCapSoil && (tp.includes("motor_jga25") || lb.includes("jga25"))) {
+      const tanahKeringCap = (sCapSoil.nilaiSensor ?? 50) < 30;
+      const tidakSedangHujan = (sRain.nilaiSensor ?? 0) < 40;
+      const airTandonAda = sUltra ? (sUltra.nilaiSensor ?? 20) < 100 : true;
+      return {
+        ...n,
+        nyala: sistemAktifDanKodeValid && tanahKeringCap && tidakSedangHujan && airTandonAda,
+      };
+    }
     let nyalaAktuator = false;
     let nilaiAktuator = n.nilaiSensor;
 
@@ -392,6 +403,20 @@ export function ambilPanduanLengkapProyek(
   const id = (proj.id || "").toLowerCase();
   const judul = (proj.judul || "").toLowerCase();
 
+    if (id.includes("p21") || judul.includes("jga25-370")) {
+    return {
+      kategoriLabel: "3. Pertanian, Tambak & Medis",
+      caraKerjaSingkat:
+        "Sistem Irigasi Cerdas Full-Stack: ESP32 membaca Capacitive Soil v1.2 (3p), Rain Drop YL-83 (4p), HC-SR04, & GPS NEO-6M. Motor DC Gearbox JGA25-370 (6p) menyala otomatis jika Tanah Kering (< 30%), Tidak Hujan (< 40%), dan Air Tandon Ada (< 100 cm) sambil mengirim Peringatan ke HP & IoT Cloud!",
+      inputYangDiubah: "Capacitive Soil v1.2 (%), Rain Drop YL-83 (%), & HC-SR04 (cm)",
+      kondisiPemicuAktif: "Tanah < 30% DAN Hujan < 40% DAN Jarak Air < 100 cm",
+      responAktuator: "Motor DC Gearbox JGA25-370 Berputar (130 RPM) & Alert IoT Cloud Aktif",
+      langkahCepatUji: [
+        "Klik '⚡ Simulasikan Kondisi Aktif' untuk membuat Tanah 10% & Tidak Hujan (0%) -> Motor JGA25-370 langsung berputar!",
+        "Coba naikkan Rain Drop Sensor YL-83 ke >= 40% (Hujan) -> Motor JGA25-370 otomatis MATI!",
+      ],
+    };
+  }
   if (id === "proj-1" || judul.includes("lampu jalan")) {
     return {
       kategoriLabel: "1. Dasar & Sensor Lokal",
