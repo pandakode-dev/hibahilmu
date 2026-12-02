@@ -19,7 +19,7 @@ export const PALET_CUSTOM_3_HARDWARE: {
 }[] = [
   {
     tipe: "rain_drop_yl83",
-    label: "Rain Drop Sensor YL-83 (4p)",
+    label: "Rain Drop Sensor MH-RD (4p)",
     kategori: "Sensor",
     subKategoriSensor: "Air, Hujan & Tanah",
     defaultSensor: 0,
@@ -50,28 +50,28 @@ export function ambilLayoutCustomHardware(tipe: string): {
 } | null {
   if (tipe === "rain_drop_yl83") {
     return {
-      lebar: 156,
-      tinggi: 128,
+      lebar: 164,
+      tinggi: 132,
       fungsiUtama:
-        "Mendeteksi tetesan dan intensitas air hujan (YL-83 + LM393, 4 Pin Kanan: Vcc, Gnd, DO, AO)",
+        "Mendeteksi tetesan & intensitas hujan (MH-RD + LM393, 4 Pin: VCC, GND, DO, AO)",
       pins: [
         {
           idPin: "VCC",
           nomorPin: 1,
-          nama: "Pin 1: Vcc (+3.3V / 5V)",
-          x: 150,
-          y: 88,
-          sisi: "kanan",
+          nama: "Pin 1: VCC (+3.3V / 5V)",
+          x: 116,
+          y: 126,
+          sisi: "bawah",
           kategori: "POWER",
-          keterangan: "Catu daya positif modul komparator LM393 YL-83",
+          keterangan: "Catu daya positif modul komparator LM393 MH-RD",
         },
         {
           idPin: "GND",
           nomorPin: 2,
-          nama: "Pin 2: Gnd (Ground 0V)",
-          x: 150,
-          y: 97,
-          sisi: "kanan",
+          nama: "Pin 2: GND (Ground 0V)",
+          x: 126,
+          y: 126,
+          sisi: "bawah",
           kategori: "GND",
           keterangan: "Referensi Ground 0V ke ESP32",
         },
@@ -79,9 +79,9 @@ export function ambilLayoutCustomHardware(tipe: string): {
           idPin: "DO",
           nomorPin: 3,
           nama: "Pin 3: DO (Digital Out)",
-          x: 150,
-          y: 106,
-          sisi: "kanan",
+          x: 136,
+          y: 126,
+          sisi: "bawah",
           kategori: "GPIO",
           keterangan: "Output Digital HIGH/LOW berdasarkan trimpot sensitivitas",
         },
@@ -89,9 +89,9 @@ export function ambilLayoutCustomHardware(tipe: string): {
           idPin: "AO",
           nomorPin: 4,
           nama: "Pin 4: AO (Analog Out)",
-          x: 150,
-          y: 115,
-          sisi: "kanan",
+          x: 146,
+          y: 126,
+          sisi: "bawah",
           kategori: "ADC",
           keterangan: "Output Analog intensitas hujan -> ke GPIO35 / ADC ESP32",
         },
@@ -230,14 +230,14 @@ export function ambilRentangCustomHardware(tipe: string): {
   if (tipe === "rain_drop_yl83") {
     return {
       punyaSlider: true,
-      labelParameter: "INTENSITAS HUJAN (RAIN DROP YL-83)",
+      labelParameter: "INTENSITAS HUJAN (MH-RD RAINDROPS)",
       min: 0,
       max: 100,
       step: 1,
       satuan: "%",
       defaultVal: 0,
       catatanFisik:
-        "0% (Kering / Tidak Hujan) s/d 100% (Hujan Deras pada papan sensor YL-83).",
+        "0% Cerah | 1–39% Gerimis | 40–74% Hujan Sedang | 75–100% Hujan Lebat.",
     };
   }
   if (tipe === "capacitive_soil_v12") {
@@ -281,230 +281,399 @@ export const VisualCustomHardwareRealistis: React.FC<{
   const isIkon = ukuran === "ikon";
 
   // --------------------------------------------------------------------------
-  // A. RAIN DROP SENSOR YL-83 + MODUL BIRU LM393 (PERSIS FOTO REFERENSI)
+  // A. RAIN DROP SENSOR MH-RD + KABEL JUMPER + MODUL LM393 + ANIMASI HUJAN
   // --------------------------------------------------------------------------
   if (tipe === "rain_drop_yl83") {
-    const hujanPersen = Math.max(0, Math.min(100, nilaiSensor));
-    const sedangHujan = nyala && hujanPersen >= 40;
-    const warnaJalur = sedangHujan ? "#7dd3fc" : "#d4d4d8";
+    const hujan = Math.max(0, Math.min(100, nilaiSensor));
+    const levelHujan: "CERAH" | "GERIMIS" | "SEDANG" | "LEBAT" =
+      hujan === 0
+        ? "CERAH"
+        : hujan < 40
+        ? "GERIMIS"
+        : hujan < 75
+        ? "SEDANG"
+        : "LEBAT";
+
+    const doAktif = nyala && hujan >= 40;
+    const warnaJalur =
+      levelHujan === "LEBAT"
+        ? "#38bdf8"
+        : levelHujan === "SEDANG"
+        ? "#7dd3fc"
+        : levelHujan === "GERIMIS"
+        ? "#bae6fd"
+        : "#d4d4d8";
+
+    // Data tetesan hujan & titik percikan sesuai intensitas (Gerimis / Sedang / Lebat)
+    const daftarTetes =
+      levelHujan === "CERAH"
+        ? []
+        : levelHujan === "GERIMIS"
+        ? [
+            { x: 24, yHit: 62, dur: "1.4s", delay: "0s" },
+            { x: 52, yHit: 86, dur: "1.6s", delay: "0.5s" },
+            { x: 76, yHit: 70, dur: "1.5s", delay: "1.0s" },
+          ]
+        : levelHujan === "SEDANG"
+        ? [
+            { x: 18, yHit: 58, dur: "0.85s", delay: "0s" },
+            { x: 34, yHit: 88, dur: "0.9s", delay: "0.2s" },
+            { x: 48, yHit: 66, dur: "0.8s", delay: "0.4s" },
+            { x: 64, yHit: 98, dur: "0.95s", delay: "0.15s" },
+            { x: 78, yHit: 74, dur: "0.85s", delay: "0.55s" },
+            { x: 86, yHit: 104, dur: "0.9s", delay: "0.35s" },
+          ]
+        : [
+            { x: 14, yHit: 56, dur: "0.45s", delay: "0s" },
+            { x: 22, yHit: 92, dur: "0.5s", delay: "0.1s" },
+            { x: 30, yHit: 68, dur: "0.42s", delay: "0.22s" },
+            { x: 38, yHit: 104, dur: "0.48s", delay: "0.05s" },
+            { x: 46, yHit: 60, dur: "0.44s", delay: "0.3s" },
+            { x: 54, yHit: 84, dur: "0.46s", delay: "0.18s" },
+            { x: 62, yHit: 108, dur: "0.5s", delay: "0.26s" },
+            { x: 70, yHit: 64, dur: "0.43s", delay: "0.08s" },
+            { x: 78, yHit: 94, dur: "0.47s", delay: "0.34s" },
+            { x: 84, yHit: 74, dur: "0.45s", delay: "0.14s" },
+            { x: 90, yHit: 102, dur: "0.49s", delay: "0.28s" },
+          ];
 
     return (
       <svg
-        viewBox="0 0 156 128"
+        viewBox="0 0 164 132"
         className={isIkon ? "w-12 h-10" : "w-full h-full"}
       >
         <defs>
-          <linearGradient id="pcbHitamYl83" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#1e2022" />
-            <stop offset="100%" stopColor="#0f1113" />
+          <linearGradient id="mhrdBlackPcb" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#1f2328" />
+            <stop offset="100%" stopColor="#0b0d10" />
           </linearGradient>
-          <linearGradient id="pcbBiruLm393" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0c4a8a" />
-            <stop offset="100%" stopColor="#082f5e" />
+          <linearGradient id="lm393BluePcb" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#1565c0" />
+            <stop offset="100%" stopColor="#0b3b75" />
           </linearGradient>
         </defs>
 
-        {/* ================= PAPAN SENSOR HITAM YL-83 (ATAS) ================= */}
+        {/* ================= KABEL JUMPER HITAM & PUTIH MELENGKUNG ================= */}
+        {/* Kabel Putih */}
+        <path
+          d="M 48 30 C 42 4, 122 4, 128 38"
+          fill="none"
+          stroke="#f1f5f9"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {/* Kabel Hitam */}
+        <path
+          d="M 54 30 C 50 8, 128 8, 134 38"
+          fill="none"
+          stroke="#1e293b"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+        {/* Soket Jumper Hitam di Kedua Ujung */}
+        <rect x="46" y="27" width="10" height="8" rx="1" fill="#09090b" stroke="#475569" strokeWidth="0.7" />
+        <rect x="126" y="34" width="10" height="8" rx="1" fill="#09090b" stroke="#475569" strokeWidth="0.7" />
+
+        {/* ================= PAPAN SENSOR HITAM MH-RD (KIRI) ================= */}
         <rect
-          x="10"
-          y="4"
-          width="114"
-          height="68"
-          rx="6"
-          fill="url(#pcbHitamYl83)"
+          x="6"
+          y="36"
+          width="90"
+          height="90"
+          rx="4"
+          fill="url(#mhrdBlackPcb)"
           stroke="#3f3f46"
           strokeWidth="1.4"
         />
 
-        {/* 4 Lubang Baut Pojok Berbingkai Perak */}
+        {/* 4 Lubang Baut Perak di Sudut PCB */}
         {[
-          [16, 10],
-          [118, 10],
-          [16, 66],
-          [118, 66],
+          [12, 42],
+          [90, 42],
+          [12, 120],
+          [90, 120],
         ].map(([cx, cy], idx) => (
           <g key={idx}>
-            <circle cx={cx} cy={cy} r="3.6" fill="#e4e4e7" stroke="#52525b" strokeWidth="0.7" />
-            <circle cx={cx} cy={cy} r="2.1" fill="#09090b" />
+            <circle cx={cx} cy={cy} r="3.4" fill="#e4e4e7" stroke="#52525b" strokeWidth="0.7" />
+            <circle cx={cx} cy={cy} r="1.9" fill="#09090b" />
           </g>
         ))}
 
-        {/* Bus Bar Atas & Bawah Jalur Perak YL-83 */}
-        <path
-          d="M 22 8 L 111 8 L 111 11.5 L 22 11.5 Z"
-          fill={warnaJalur}
-        />
-        <path
-          d="M 14 15 L 17.5 15 L 17.5 60 L 24 65 L 111 65 L 111 68.5 L 22 68.5 L 14 61.5 Z"
-          fill={warnaJalur}
-        />
+        {/* Teks MH-RD di Kiri Atas & Header 2-Pin */}
+        <text
+          x="19"
+          y="44"
+          fontSize="6.5"
+          fill="#f8fafc"
+          fontFamily="monospace"
+          fontWeight="bold"
+        >
+          MH-RD
+        </text>
+        <rect x="46" y="34" width="10" height="5" rx="0.8" fill="#18181b" stroke="#64748b" strokeWidth="0.6" />
 
-        {/* Jalur Sisir Vertikal Saling Mengunci (Interdigitated Comb Traces) */}
-        {Array.from({ length: 14 }).map((_, idx) => {
-          const xPos = 22 + idx * 6.4;
-          const dariAtas = idx % 2 === 0;
+        {/* Bus Bar Kiri & Kanan Jalur Perak Horizontal (Persis Foto MH-RD) */}
+        <rect x="12" y="48" width="3.5" height="64" rx="0.6" fill={warnaJalur} />
+        <rect x="86.5" y="48" width="3.5" height="64" rx="0.6" fill={warnaJalur} />
+
+        {/* 10 Jalur Sisir Horizontal Saling Mengunci */}
+        {Array.from({ length: 10 }).map((_, idx) => {
+          const yPos = 49 + idx * 6.2;
+          const dariKiri = idx % 2 === 0;
           return (
             <rect
               key={idx}
-              x={xPos}
-              y={dariAtas ? 11 : 15}
-              width="3.6"
-              height={dariAtas ? 49 : 50}
+              x={dariKiri ? 15 : 21}
+              y={yPos}
+              width="66"
+              height="3.4"
               rx="0.6"
               fill={warnaJalur}
             />
           );
         })}
 
-        {/* Teks Vertikal YL-83 & 雨滴模块 di Sisi Kanan Papan Hitam */}
-        <text
-          x="116"
-          y="23"
-          textAnchor="middle"
-          fontSize="6.2"
-          fill="#f4f4f5"
-          fontFamily="monospace"
-          fontWeight="bold"
-          transform="rotate(90 116 23)"
-        >
-          YL-83
-        </text>
-        <text
-          x="116"
-          y="53"
-          textAnchor="middle"
-          fontSize="5.2"
-          fill="#d4d4d8"
-          fontFamily="sans-serif"
-          transform="rotate(90 116 53)"
-        >
-          雨滴模块
-        </text>
-
-        {/* Header 2-Pin Hitam Menjorok ke Kanan pada Papan YL-83 */}
-        <rect x="119" y="33" width="6" height="10" rx="1" fill="#09090b" stroke="#52525b" strokeWidth="0.7" />
-        <line x1="125" y1="36" x2="135" y2="36" stroke="#d4d4d8" strokeWidth="1.6" />
-        <line x1="125" y1="40" x2="135" y2="40" stroke="#d4d4d8" strokeWidth="1.6" />
-
-        {/* Tetesan Air Hujan Transparan Saat Hujan >= 40% */}
-        {sedangHujan && (
-          <g>
-            <circle cx="40" cy="28" r="5" fill="#0ea5e9" opacity="0.82" />
-            <circle cx="38.5" cy="26.5" r="1.4" fill="#e0f2fe" />
-            <circle cx="72" cy="44" r="6" fill="#38bdf8" opacity="0.82" />
-            <circle cx="70" cy="42" r="1.6" fill="#e0f2fe" />
-            <circle cx="94" cy="24" r="4.2" fill="#0284c7" opacity="0.85" />
-          </g>
+        {/* Lapisan Kilau Basah Air di Papan Saat Hujan */}
+        {levelHujan !== "CERAH" && (
+          <rect
+            x="11"
+            y="47"
+            width="80"
+            height="66"
+            rx="2"
+            fill="#0ea5e9"
+            opacity={
+              levelHujan === "LEBAT"
+                ? 0.28
+                : levelHujan === "SEDANG"
+                ? 0.18
+                : 0.08
+            }
+          />
         )}
 
-        {/* Kabel Penghubung dari 2-Pin Kanan YL-83 ke 2-Pin Kiri Modul LM393 */}
-        <path
-          d="M 135 36 L 141 36 L 141 77 L 30 77 L 30 96 L 44 96"
-          fill="none"
-          stroke="#94a3b8"
-          strokeWidth="1.3"
-          strokeDasharray="3 1.5"
-        />
-        <path
-          d="M 135 40 L 145 40 L 145 80 L 34 80 L 34 102 L 44 102"
-          fill="none"
-          stroke="#ef4444"
-          strokeWidth="1.3"
-          strokeDasharray="3 1.5"
-        />
+        {/* Teks "Raindrops module" di Bagian Bawah PCB Hitam */}
+        <text
+          x="51"
+          y="122"
+          textAnchor="middle"
+          fontSize="6.3"
+          fill="#f4f4f5"
+          fontFamily="sans-serif"
+          fontWeight="bold"
+        >
+          Raindrops module
+        </text>
 
-        {/* ================= MODUL KOMPARATOR BIRU LM393 (BAWAH) ================= */}
-        {/* 2-Pin Header Kiri Modul Biru (Sensor Board + / -) */}
-        <line x1="44" y1="96" x2="54" y2="96" stroke="#cbd5e1" strokeWidth="1.6" />
-        <line x1="44" y1="102" x2="54" y2="102" stroke="#cbd5e1" strokeWidth="1.6" />
-
-        {/* PCB Biru Utama */}
+        {/* ================= MODUL KOMPARATOR BIRU LM393 (KANAN) ================= */}
         <rect
-          x="54"
-          y="82"
-          width="74"
-          height="40"
-          rx="2.5"
-          fill="url(#pcbBiruLm393)"
-          stroke="#3b82f6"
+          x="108"
+          y="42"
+          width="46"
+          height="74"
+          rx="3"
+          fill="url(#lm393BluePcb)"
+          stroke="#60a5fa"
           strokeWidth="1.2"
         />
 
-        {/* Konektor Hitam 2-Pin di Tepi Kiri PCB Biru */}
-        <rect x="54" y="93" width="6" height="12" rx="1" fill="#09090b" />
+        {/* Header 2-Pin Atas Modul Biru */}
+        <rect x="125" y="40" width="12" height="5" rx="0.8" fill="#09090b" />
 
-        {/* 4 Deret Komponen SMD (Resistor & Kapasitor) di Sebelah Kiri Trimpot */}
-        {[86, 94, 102, 110].map((yPos, idx) => (
-          <g key={idx}>
-            <rect x="64" y={yPos} width="8" height="4.5" rx="0.7" fill="#d4d4d8" />
-            <rect x="66" y={yPos + 0.5} width="4" height="3.5" fill={idx === 1 || idx === 2 ? "#18181b" : "#a16207"} />
-          </g>
-        ))}
-
-        {/* Trimpot Biru Kotak Sensitivity Adjustment + Sekrup Silang Perak */}
+        {/* Trimpot Biru Kotak + Sekrup Silang Perak */}
         <rect
-          x="76"
-          y="85"
-          width="17"
-          height="17"
+          x="128"
+          y="50"
+          width="21"
+          height="21"
           rx="1.5"
           fill="#0284c7"
-          stroke="#7dd3fc"
-          strokeWidth="0.9"
+          stroke="#93c5fd"
+          strokeWidth="1"
         />
-        <circle cx="84.5" cy="93.5" r="5" fill="#cbd5e1" stroke="#475569" strokeWidth="0.7" />
-        <line x1="81.5" y1="93.5" x2="87.5" y2="93.5" stroke="#334155" strokeWidth="1.5" />
-        <line x1="84.5" y1="90.5" x2="84.5" y2="96.5" stroke="#334155" strokeWidth="1.5" />
+        <circle cx="138.5" cy="60.5" r="5.5" fill="#e2e8f0" stroke="#475569" strokeWidth="0.7" />
+        <line x1="135" y1="60.5" x2="142" y2="60.5" stroke="#334155" strokeWidth="1.6" />
+        <line x1="138.5" y1="57" x2="138.5" y2="64" stroke="#334155" strokeWidth="1.6" />
 
-        {/* Chip IC LM393 8-Pin Hitam di Bawah Trimpot */}
-        <rect x="78" y="106" width="13" height="10" rx="1" fill="#09090b" stroke="#52525b" strokeWidth="0.6" />
-        {[79.5, 82.5, 85.5, 88.5].map((xPin, idx) => (
-          <g key={idx}>
-            <rect x={xPin} y="104.2" width="1.5" height="1.8" fill="#cbd5e1" />
-            <rect x={xPin} y="116" width="1.5" height="1.8" fill="#cbd5e1" />
+        {/* IC Komparator LM393 Hitam di Kiri Trimpot */}
+        <rect x="112" y="54" width="12" height="14" rx="1" fill="#09090b" stroke="#52525b" strokeWidth="0.6" />
+        {[56, 59, 62, 65].map((yPin, i) => (
+          <g key={i}>
+            <rect x="110.2" y={yPin} width="1.8" height="1.4" fill="#cbd5e1" />
+            <rect x="124" y={yPin} width="1.8" height="1.4" fill="#cbd5e1" />
           </g>
         ))}
 
-        {/* Lubang Baut Perak di Tengah Kanan PCB Biru */}
-        <circle cx="101.5" cy="102" r="5" fill="#e2e8f0" stroke="#475569" strokeWidth="0.8" />
-        <circle cx="101.5" cy="102" r="3.1" fill="#0f172a" />
+        {/* Lubang Baut Perak Modul Biru */}
+        <circle cx="131" cy="84" r="5.2" fill="#e2e8f0" stroke="#475569" strokeWidth="0.8" />
+        <circle cx="131" cy="84" r="3.2" fill="#0f172a" />
 
-        {/* 2 LED Indikator SMD (Power Hijau & DO Merah Saat Hujan) */}
-        <rect x="108.5" y="88" width="3.5" height="5" rx="0.6" fill="#22c55e" />
+        {/* PWR-LED (Hijau) & DO-LED (Merah Menyala Saat Hujan) */}
+        <rect x="145" y="79" width="4" height="6" rx="0.8" fill="#22c55e" />
         <rect
-          x="108.5"
-          y="111"
-          width="3.5"
-          height="5"
-          rx="0.6"
-          fill={sedangHujan ? "#ef4444" : "#450a0a"}
+          x="113"
+          y="79"
+          width="4"
+          height="6"
+          rx="0.8"
+          fill={doAktif ? "#ef4444" : "#450a0a"}
         />
+        {doAktif && (
+          <circle cx="115" cy="82" r="5" fill="#ef4444" opacity="0.45" />
+        )}
+        <text x="115" y="92" textAnchor="middle" fontSize="4.2" fill="#e2e8f0" fontFamily="monospace">DO</text>
+        <text x="147" y="92" textAnchor="middle" fontSize="4.2" fill="#86efac" fontFamily="monospace">PWR</text>
 
-        {/* Header 4-Pin Hitam di Sisi Kanan PCB Biru (Vcc, Gnd, DO, AO) */}
-        <rect x="121" y="84" width="7" height="35" rx="1" fill="#09090b" stroke="#3f3f46" strokeWidth="0.7" />
-
-        {/* 4 Batang Pin Logam Menjorok ke Kanan + Label Persis Foto */}
+        {/* Header 4-Pin Hitam di Bawah Modul Biru + 4 Kaki Logam */}
+        <rect x="112" y="106" width="38" height="7" rx="1" fill="#09090b" />
         {[
-          { y: 88, label: "Vcc", warna: "#fca5a5" },
-          { y: 97, label: "Gnd", warna: "#cbd5e1" },
-          { y: 106, label: "DO", warna: "#fde047" },
-          { y: 115, label: "AO", warna: "#7dd3fc" },
-        ].map((p, idx) => (
-          <g key={idx}>
-            <line x1="128" y1={p.y} x2="148" y2={p.y} stroke="#e2e8f0" strokeWidth="1.8" />
-            <text
-              x="138"
-              y={p.y - 2}
-              textAnchor="middle"
-              fontSize="5.2"
-              fill={p.warna}
-              fontFamily="monospace"
-              fontWeight="bold"
-            >
-              {p.label}
+          { x: 116, lbl: "VCC", clr: "#fca5a5" },
+          { x: 126, lbl: "GND", clr: "#cbd5e1" },
+          { x: 136, lbl: "DO", clr: "#fde047" },
+          { x: 146, lbl: "AO", clr: "#7dd3fc" },
+        ].map((p, i) => (
+          <g key={i}>
+            <line x1={p.x} y1="113" x2={p.x} y2="124" stroke="#e2e8f0" strokeWidth="1.9" />
+            <text x={p.x} y="103" textAnchor="middle" fontSize="4.6" fill={p.clr} fontFamily="monospace" fontWeight="bold">
+              {p.lbl}
             </text>
           </g>
         ))}
+
+        {/* ================= ANIMASI TETESAN & PERCIKAN HUJAN ================= */}
+        {!isIkon && levelHujan !== "CERAH" && (
+          <g pointerEvents="none">
+            {daftarTetes.map((t, idx) => (
+              <g key={idx}>
+                {/* Garis Tetesan Air Jatuh dari Atas */}
+                <line
+                  x1={t.x}
+                  y1={24}
+                  x2={t.x - (levelHujan === "LEBAT" ? 3 : 1)}
+                  y2={levelHujan === "LEBAT" ? 34 : 30}
+                  stroke="#7dd3fc"
+                  strokeWidth={levelHujan === "LEBAT" ? "1.8" : "1.2"}
+                  strokeLinecap="round"
+                >
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    from="0 0"
+                    to={`0 ${t.yHit - 30}`}
+                    dur={t.dur}
+                    begin={t.delay}
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;0.95;0.95;0"
+                    dur={t.dur}
+                    begin={t.delay}
+                    repeatCount="indefinite"
+                  />
+                </line>
+
+                {/* Riak Percikan Air (Splash Ripple) Saat Tetesan Mengenai Papan MH-RD */}
+                <circle
+                  cx={t.x}
+                  cy={t.yHit}
+                  r="1"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="1.2"
+                >
+                  <animate
+                    attributeName="r"
+                    values={
+                      levelHujan === "LEBAT"
+                        ? "1;9"
+                        : levelHujan === "SEDANG"
+                        ? "1;7"
+                        : "1;5"
+                    }
+                    dur={t.dur}
+                    begin={t.delay}
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0;0.9;0"
+                    dur={t.dur}
+                    begin={t.delay}
+                    repeatCount="indefinite"
+                  />
+                </circle>
+
+                {/* Titik Cipratan Memantul ke Atas (Untuk Sedang & Lebat) */}
+                {levelHujan !== "GERIMIS" && (
+                  <g>
+                    <circle cx={t.x - 3} cy={t.yHit - 2} r="1.2" fill="#bae6fd">
+                      <animate
+                        attributeName="cy"
+                        values={`${t.yHit};${t.yHit - 6};${t.yHit}`}
+                        dur={t.dur}
+                        begin={t.delay}
+                        repeatCount="indefinite"
+                      />
+                      <animate
+                        attributeName="opacity"
+                        values="0;0.9;0"
+                        dur={t.dur}
+                        begin={t.delay}
+                        repeatCount="indefinite"
+                      />
+                    </circle>
+                    <circle cx={t.x + 3} cy={t.yHit - 2} r="1.2" fill="#e0f2fe">
+                      <animate
+                        attributeName="cy"
+                        values={`${t.yHit};${t.yHit - 5};${t.yHit}`}
+                        dur={t.dur}
+                        begin={t.delay}
+                        repeatCount="indefinite"
+                      />
+                      <animate
+                        attributeName="opacity"
+                        values="0;0.9;0"
+                        dur={t.dur}
+                        begin={t.delay}
+                        repeatCount="indefinite"
+                      />
+                    </circle>
+                  </g>
+                )}
+              </g>
+            ))}
+
+            {/* Badge Status Intensitas Hujan (GERIMIS / SEDANG / LEBAT) */}
+            <rect
+              x="12"
+              y="14"
+              width="48"
+              height="12"
+              rx="4"
+              fill={
+                levelHujan === "LEBAT"
+                  ? "#0284c7"
+                  : levelHujan === "SEDANG"
+                  ? "#0369a1"
+                  : "#1e293b"
+              }
+              stroke="#7dd3fc"
+              strokeWidth="0.8"
+            />
+            <text
+              x="36"
+              y="22.5"
+              textAnchor="middle"
+              fontSize="5.8"
+              fill="#f0f9ff"
+              fontFamily="monospace"
+              fontWeight="bold"
+            >
+              {levelHujan} {hujan}%
+            </text>
+          </g>
+        )}
       </svg>
     );
   }
