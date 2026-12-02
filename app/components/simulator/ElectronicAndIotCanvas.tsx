@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { analisisKodeStudioLengkap, StudioCodeDrivenStatusBar } from "./wokwiStudioCodeDrivenEngine";
+import { DAFTAR_TIPE_CUSTOM_BARU, VisualCustomHardwareRealistis } from "./CustomHardwareVisualsJgaRainSoil";
 import { evaluasiRangkaianBerdasarkanKode } from "./codeDrivenCircuitEngine";
 import { TutorialProjectsCatalogModal } from "./TutorialProjectsCatalogModal";
 import {
@@ -1787,7 +1788,7 @@ void loop() {
                   </div>
 
                   <div className="h-11 flex items-center justify-center py-0.5 group-hover:scale-105 transition-transform">
-                    {isBaru ? (
+                    {(DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(item.tipe) ? (<VisualCustomHardwareRealistis tipe={item.tipe} nilaiSensor={item.defaultSensor || 25} nyala={true} ukuran="ikon" />) : isBaru ? (
                       <VisualChipSensorTambahan
                         tipe={item.tipe}
                         nilaiSensor={item.defaultSensor || 25}
@@ -2286,7 +2287,7 @@ void loop() {
                           : "bg-slate-950/40"
                       }`}
                     >
-                      {isSensorBaru ? (
+                      {(DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(node.tipe) ? (<VisualCustomHardwareRealistis tipe={node.tipe} nilaiSensor={node.nilaiSensor} nyala={statusNyalaEfektif} ukuran="kanvas" />) : isSensorBaru ? (
                         <VisualChipSensorTambahan
                           tipe={node.tipe}
                           nilaiSensor={node.nilaiSensor}
