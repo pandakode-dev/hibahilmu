@@ -225,10 +225,10 @@ export const ElectronicAndIotCanvas: React.FC<CanvasProps> = ({
   >(
     DEFAULT_PROJECT.blynkWidgets.map((w, idx) => ({
       ...w,
-      x: 20 + (idx % 3) * 245,
-      y: 20 + Math.floor(idx / 3) * 175,
-      w: 230,
-      h: 155,
+      x: 20 + (idx % 3) * 328,
+      y: 20 + Math.floor(idx / 3) * 228,
+      w: 310,
+      h: 210,
     }))
   );
 
@@ -811,10 +811,10 @@ export const ElectronicAndIotCanvas: React.FC<CanvasProps> = ({
     setWidgetsBlynkSaatIni(
       proj.blynkWidgets.map((w, idx) => ({
         ...w,
-        x: 20 + (idx % 3) * 245,
-        y: 20 + Math.floor(idx / 3) * 175,
-        w: 230,
-        h: 155,
+        x: 20 + (idx % 3) * 328,
+        y: 20 + Math.floor(idx / 3) * 228,
+        w: 310,
+        h: 210,
       }))
     );
     setErrorCompilerPerMcu({});

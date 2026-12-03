@@ -1,4 +1,5 @@
 "use client";
+import { BlynkLiveSuperChartWidget } from "./BlynkInteractiveChartModal";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
@@ -637,7 +638,7 @@ ${daftarPinCode}
               tampilkanHpAndroid ? "lg:col-span-8" : "lg:col-span-12"
             } rounded-3xl bg-[#060c17] border-2 border-dashed border-emerald-500/40 relative overflow-auto select-none bg-[radial-gradient(#1e293b_1.5px,transparent_1.5px)] [background-size:20px_20px] transition-all ${kelasTinggiKanvasBlynk}`}
           >
-            <div className="relative w-full h-full min-w-[740px] min-h-[420px]">
+            <div className="relative w-full h-full min-w-[740px] min-h-[560px]">
               {daftarWidgetBlynk.map((w: ExtendedWidgetBlynkItem) => {
                 const nodeTerkait = cariNodeTerkaitWidget(w.targetTipeKomponen);
                 const nilaiAktual = nodeTerkait?.nilaiSensor ?? 30;
@@ -863,25 +864,13 @@ ${daftarPinCode}
                     )}
 
                     {w.tipe === "superchart" && (
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[10px] font-mono text-emerald-300">
-                          <span className="flex items-center gap-1">
-                            <BarChart3 className="w-3.5 h-3.5" /> Live Stream
-                          </span>
-                          <span>{nilaiAktual}</span>
-                        </div>
-                        <div className="h-14 bg-slate-950 rounded-xl p-2 flex items-end gap-1 border border-slate-800">
-                          {[0.6, 0.8, 0.5, 0.9, 0.7, 1.0, 0.85, 0.95].map((f, i) => (
-                            <div
-                              key={i}
-                              style={{
-                                height: `${Math.min(100, Math.max(20, Math.round((nilaiAktual / 100) * f * 100)))}%`,
-                              }}
-                              className="flex-1 rounded-t bg-gradient-to-t from-emerald-600 to-sky-400"
-                            />
-                          ))}
-                        </div>
-                      </div>
+                      <BlynkLiveSuperChartWidget
+                        judul={w.judul}
+                        virtualPin={w.virtualPin}
+                        satuan={w.satuan}
+                        nilaiSekarang={Number(nodesKanvas.find((n) => n.tipe === w.targetTipeKomponen || n.id === (w as any).targetNodeId)?.nilaiSensor ?? 0)}
+                        warna={w.warna}
+                      />
                     )}
 
                     {![
