@@ -1,4 +1,5 @@
 "use client";
+import { BlynkLiveGpsMapWidget } from "./BlynkLiveGpsMapWidget";
 import { BlynkLiveSuperChartWidget } from "./BlynkInteractiveChartModal";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
@@ -863,6 +864,15 @@ ${daftarPinCode}
                       </div>
                     )}
 
+                    {w.tipe === ("gps_map" as any) && (
+                      <BlynkLiveGpsMapWidget
+                        judul={w.judul}
+                        virtualPin={w.virtualPin}
+                        latitude={nodesKanvas.find((n) => n.tipe === "gps_neo6m")?.latitude ?? 1.6667}
+                        longitude={nodesKanvas.find((n) => n.tipe === "gps_neo6m")?.longitude ?? 101.45}
+                      />
+                    )}
+
                     {w.tipe === "superchart" && (
                       <BlynkLiveSuperChartWidget
                         judul={w.judul}
@@ -873,7 +883,7 @@ ${daftarPinCode}
                       />
                     )}
 
-                    {![
+                    {!["gps_map", 
                       "gauge",
                       "switch",
                       "telegram_bot",

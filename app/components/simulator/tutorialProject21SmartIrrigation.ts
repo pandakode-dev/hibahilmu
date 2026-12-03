@@ -319,7 +319,7 @@ while True:
     },
     {
       id: "w-p21-6",
-      tipe: "gauge",
+      tipe: "gps_map",
       kategoriWidget: "Lanjutan & Peta",
       judul: "Peta Lokasi Satelit GPS NEO-6M",
       virtualPin: "V0",
