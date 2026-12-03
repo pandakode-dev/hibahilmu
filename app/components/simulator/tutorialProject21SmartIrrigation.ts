@@ -234,6 +234,9 @@ void loop() {
   Blynk.virtualWrite(V3, jarak);
   Blynk.virtualWrite(V4, butuhSiram ? 1 : 0);
   Blynk.virtualWrite(V5, butuhSiram ? "PERINGATAN: KELEMBABAN RENDAH! POMPA MENYALA" : "KONDISI LAHAN AMAN");
+  Blynk.virtualWrite(V6, soil);   // Grafik Riwayat Kelembapan Tanah
+  Blynk.virtualWrite(V7, hujan);  // Grafik Riwayat Intensitas Hujan
+  Blynk.virtualWrite(V8, jarak);  // Grafik Riwayat Level Air Tandon
 
   client.publish("hibahilmu/iot/proyek21/irigasi", "{\\"soil\\":10,\\"rain\\":0,\\"ultrasonic\\":22,\\"pump\\":\\"ON\\"}");
   delay(800);
@@ -323,6 +326,36 @@ while True:
       satuan: "Sat",
       warna: "indigo",
       targetTipeKomponen: "gps_neo6m",
+    },
+    {
+      id: "w-p21-7",
+      tipe: "superchart",
+      kategoriWidget: "Monitor & Grafik",
+      judul: "Grafik Riwayat Kelembapan Tanah",
+      virtualPin: "V6",
+      satuan: "%",
+      warna: "rose",
+      targetTipeKomponen: "capacitive_soil_v12",
+    },
+    {
+      id: "w-p21-8",
+      tipe: "superchart",
+      kategoriWidget: "Monitor & Grafik",
+      judul: "Grafik Intensitas Hujan (MH-RD)",
+      virtualPin: "V7",
+      satuan: "%",
+      warna: "sky",
+      targetTipeKomponen: "rain_drop_yl83",
+    },
+    {
+      id: "w-p21-9",
+      tipe: "superchart",
+      kategoriWidget: "Monitor & Grafik",
+      judul: "Grafik Level Air Tandon (HC-SR04)",
+      virtualPin: "V8",
+      satuan: "cm",
+      warna: "amber",
+      targetTipeKomponen: "ultrasonik",
     },
   ] as any,
 };
