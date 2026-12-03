@@ -1,4 +1,5 @@
 "use client";
+import { hitungKoordinatKanvasPresisi, cariPinTerdekatUntukSnap, snapHalusKeGrid } from "./canvasInteractionHelpers";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { analisisKodeStudioLengkap, StudioCodeDrivenStatusBar } from "./wokwiStudioCodeDrivenEngine";
@@ -175,6 +176,9 @@ export const ElectronicAndIotCanvas: React.FC<CanvasProps> = ({
   onUpdateKodeDariCloud,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const canvasInnerRef = useRef<HTMLDivElement | null>(null);
+  const dragOffsetRef = useRef<{ x: number; y: number }>({ x: 65, y: 40 });
+  const rafMoveRef = useRef<number | null>(null);
 
   const emailPemilikAktif = (userLogin?.email || "").trim().toLowerCase();
   const idPemilikAktif = emailPemilikAktif || userLogin?.id || "guest_user";
@@ -304,6 +308,11 @@ export const ElectronicAndIotCanvas: React.FC<CanvasProps> = ({
     y: 150,
   });
   const [bukaDashboardIot, setBukaDashboardIot] = useState<boolean>(true);
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === "Escape") setSedangTarikKabelDariPin(null); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => { window.removeEventListener("keydown", onKeyDown); if (rafMoveRef.current) cancelAnimationFrame(rafMoveRef.current); };
+  }, []);
   const [sudahHydrateDraft, setSudahHydrateDraft] = useState<boolean>(false);
 
   // ============================================================================
@@ -1034,9 +1043,10 @@ void loop() {
     if (!raw || !containerRef.current) return;
     try {
       const parsed = JSON.parse(raw);
-      const rect = containerRef.current.getBoundingClientRect();
-      const xDrop = (e.clientX - rect.left) / skalaZoom - 55;
-      const yDrop = (e.clientY - rect.top) / skalaZoom - 35;
+      const posDrop = hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom);
+      if (!posDrop) return;
+      const xDrop = snapHalusKeGrid(posDrop.x - 55);
+      const yDrop = snapHalusKeGrid(posDrop.y - 35);
       tambahKomponenKeKanvas(
         parsed.tipe,
         parsed.label,
@@ -1049,84 +1059,102 @@ void loop() {
   };
 
   const handleMouseMoveKanvas = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const mouseX = Math.round((e.clientX - rect.left) / skalaZoom);
-    const mouseY = Math.round((e.clientY - rect.top) / skalaZoom);
-
-    if (sedangTarikKabelDariPin) {
-      setPosisiKursorKanvas({ x: mouseX, y: mouseY });
-    }
-
-    if (sedangGeserRuangan) {
-      setDaftarRuanganFisik((prev) =>
-        prev.map((r) =>
-          r.id === sedangGeserRuangan.id
-            ? {
-                ...r,
-                x: Math.max(5, mouseX - sedangGeserRuangan.offsetX),
-                y: Math.max(5, mouseY - sedangGeserRuangan.offsetY),
-              }
-            : r
-        )
-      );
+    if (
+      !sedangTarikKabelDariPin &&
+      !sedangGeserRuangan &&
+      !sedangResizeRuangan &&
+      !sedangGeserSiku &&
+      !sedangGeserId
+    ) {
       return;
     }
 
-    if (sedangResizeRuangan) {
-      const dX = mouseX - sedangResizeRuangan.startX;
-      const dY = mouseY - sedangResizeRuangan.startY;
-      setDaftarRuanganFisik((prev) =>
-        prev.map((r) =>
-          r.id === sedangResizeRuangan.id
-            ? {
-                ...r,
-                w: Math.max(180, sedangResizeRuangan.startW + dX),
-                h: Math.max(150, sedangResizeRuangan.startH + dY),
-              }
-            : r
-        )
-      );
-      return;
-    }
+    const pos = hitungKoordinatKanvasPresisi(
+      e.clientX,
+      e.clientY,
+      canvasInnerRef.current || containerRef.current,
+      skalaZoom
+    );
+    if (!pos) return;
 
-    if (sedangGeserSiku) {
-      setDaftarKabel((prev) => ({
-        ...prev,
-        [mode]: (prev[mode] || []).map((kbl) => {
-          if (kbl.id !== sedangGeserSiku.kabelId) return kbl;
-          const asal = nodesSaatIni.find((n) => n.id === kbl.dariId);
-          const tujuan = nodesSaatIni.find((n) => n.id === kbl.keId);
-          if (!asal || !tujuan) return kbl;
-          const p1 = cariKoordinatPinAbsolut(asal, kbl.pinAsal);
-          const p2 = cariKoordinatPinAbsolut(tujuan, kbl.pinTujuan);
-          const listSikuLama =
-            kbl.titikSiku && kbl.titikSiku.length > 0
-              ? [...kbl.titikSiku]
-              : [
-                  { x: Math.round((p1.x + p2.x) / 2), y: p1.y },
-                  { x: Math.round((p1.x + p2.x) / 2), y: p2.y },
-                ];
-          listSikuLama[sedangGeserSiku.indeksTitik] = {
-            x: Math.max(10, mouseX),
-            y: Math.max(10, mouseY),
-          };
-          return { ...kbl, titikSiku: listSikuLama };
-        }),
-      }));
-      return;
-    }
+    const { x: mouseX, y: mouseY } = pos;
 
-    if (sedangGeserId) {
-      const xBaru = Math.max(15, mouseX - 65);
-      const yBaru = Math.max(38, mouseY - 40);
-      setDaftarNode((prev) => ({
-        ...prev,
-        [mode]: (prev[mode] || []).map((n) =>
-          n.id === sedangGeserId ? { ...n, x: xBaru, y: yBaru } : n
-        ),
-      }));
-    }
+    if (rafMoveRef.current) cancelAnimationFrame(rafMoveRef.current);
+    rafMoveRef.current = requestAnimationFrame(() => {
+      if (sedangTarikKabelDariPin) {
+        setPosisiKursorKanvas({ x: mouseX, y: mouseY });
+      }
+
+      if (sedangGeserRuangan) {
+        setDaftarRuanganFisik((prev) =>
+          prev.map((r) =>
+            r.id === sedangGeserRuangan.id
+              ? {
+                  ...r,
+                  x: Math.max(5, snapHalusKeGrid(mouseX - sedangGeserRuangan.offsetX)),
+                  y: Math.max(5, snapHalusKeGrid(mouseY - sedangGeserRuangan.offsetY)),
+                }
+              : r
+          )
+        );
+        return;
+      }
+
+      if (sedangResizeRuangan) {
+        const dX = mouseX - sedangResizeRuangan.startX;
+        const dY = mouseY - sedangResizeRuangan.startY;
+        setDaftarRuanganFisik((prev) =>
+          prev.map((r) =>
+            r.id === sedangResizeRuangan.id
+              ? {
+                  ...r,
+                  w: Math.max(180, snapHalusKeGrid(sedangResizeRuangan.startW + dX)),
+                  h: Math.max(150, snapHalusKeGrid(sedangResizeRuangan.startH + dY)),
+                }
+              : r
+          )
+        );
+        return;
+      }
+
+      if (sedangGeserSiku) {
+        setDaftarKabel((prev) => ({
+          ...prev,
+          [mode]: (prev[mode] || []).map((kbl) => {
+            if (kbl.id !== sedangGeserSiku.kabelId) return kbl;
+            const asal = nodesSaatIni.find((n) => n.id === kbl.dariId);
+            const tujuan = nodesSaatIni.find((n) => n.id === kbl.keId);
+            if (!asal || !tujuan) return kbl;
+            const p1 = cariKoordinatPinAbsolut(asal, kbl.pinAsal);
+            const p2 = cariKoordinatPinAbsolut(tujuan, kbl.pinTujuan);
+            const listSikuLama =
+              kbl.titikSiku && kbl.titikSiku.length > 0
+                ? [...kbl.titikSiku]
+                : [
+                    { x: Math.round((p1.x + p2.x) / 2), y: p1.y },
+                    { x: Math.round((p1.x + p2.x) / 2), y: p2.y },
+                  ];
+            listSikuLama[sedangGeserSiku.indeksTitik] = {
+              x: Math.max(10, snapHalusKeGrid(mouseX)),
+              y: Math.max(10, snapHalusKeGrid(mouseY)),
+            };
+            return { ...kbl, titikSiku: listSikuLama };
+          }),
+        }));
+        return;
+      }
+
+      if (sedangGeserId) {
+        const xBaru = Math.max(10, snapHalusKeGrid(mouseX - dragOffsetRef.current.x));
+        const yBaru = Math.max(25, snapHalusKeGrid(mouseY - dragOffsetRef.current.y));
+        setDaftarNode((prev) => ({
+          ...prev,
+          [mode]: (prev[mode] || []).map((n) =>
+            n.id === sedangGeserId ? { ...n, x: xBaru, y: yBaru } : n
+          ),
+        }));
+      }
+    });
   };
 
   const updatePropertiKomponen = (
@@ -1235,9 +1263,10 @@ void loop() {
   ) => {
     e.stopPropagation();
     if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const klikX = Math.round((e.clientX - rect.left) / skalaZoom);
-    const klikY = Math.round((e.clientY - rect.top) / skalaZoom);
+    const posKlik = hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom);
+    if (!posKlik) return;
+    const klikX = posKlik.x;
+    const klikY = posKlik.y;
 
     if (sedangTarikKabelDariPin) {
       // Sambungkan pin yang sedang ditarik ke sumber kabel yang diklik melalui titik T-Junction (klikX, klikY)!
@@ -1263,9 +1292,10 @@ void loop() {
   ) => {
     e.stopPropagation();
     if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const klikX = Math.round((e.clientX - rect.left) / skalaZoom);
-    const klikY = Math.round((e.clientY - rect.top) / skalaZoom);
+    const posKlik = hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom);
+    if (!posKlik) return;
+    const klikX = posKlik.x;
+    const klikY = posKlik.y;
 
     simpanSnapshotUndo();
     setDaftarKabel((prev) => ({
@@ -1322,6 +1352,11 @@ void loop() {
     });
     if (idKabelTerpilih === kabelId) setIdKabelTerpilih(null);
   };
+
+  const pinSnapTarget = useMemo(() => {
+    if (!sedangTarikKabelDariPin) return null;
+    return cariPinTerdekatUntukSnap(posisiKursorKanvas.x, posisiKursorKanvas.y, nodesSaatIni, sedangTarikKabelDariPin.nodeId, sedangTarikKabelDariPin.pin.idPin, 22);
+  }, [sedangTarikKabelDariPin, posisiKursorKanvas, nodesSaatIni]);
 
   const mcuTabAktifObj =
     daftarMcuDiKanvas.find((m) => m.id === idTabMcuAktif) ||
@@ -1899,7 +1934,7 @@ void loop() {
             }}
             onClick={() => {
               setIdKabelTerpilih(null);
-              if (sedangTarikKabelDariPin) setSedangTarikKabelDariPin(null);
+              if (sedangTarikKabelDariPin) { if (pinSnapTarget) { tambahKabelKoneksi(sedangTarikKabelDariPin.nodeId, sedangTarikKabelDariPin.pin.idPin, pinSnapTarget.nodeId, pinSnapTarget.pin.idPin, warnaKabelAktif); } setSedangTarikKabelDariPin(null); }
             }}
             className={`${
               ukuranKanvas === "penuh" ? "lg:col-span-12" : "lg:col-span-8"
@@ -1994,18 +2029,18 @@ void loop() {
                 width: `${100 / skalaZoom}%`,
                 height: `${100 / skalaZoom}%`,
               }}
-              className="relative w-full h-full min-w-[780px] min-h-[480px]"
+              ref={canvasInnerRef} className="relative w-full h-full min-w-[780px] min-h-[480px]"
             >
               <PhysicalRoomsCanvasOverlay
                 tampilkanRuangan={tampilkanRuangan}
                 daftarRuangan={daftarRuanganFisik}
                 onMulaiGeserRuangan={(id, e) => {
                   if (!containerRef.current) return;
-                  const rect = containerRef.current.getBoundingClientRect();
                   const rm = daftarRuanganFisik.find((x) => x.id === id);
-                  if (!rm) return;
-                  const mX = Math.round((e.clientX - rect.left) / skalaZoom);
-                  const mY = Math.round((e.clientY - rect.top) / skalaZoom);
+                  const posRm = hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom);
+                  if (!rm || !posRm) return;
+                  const mX = posRm.x;
+                  const mY = posRm.y;
                   setSedangGeserRuangan({
                     id,
                     offsetX: mX - rm.x,
@@ -2019,8 +2054,8 @@ void loop() {
                   if (!rm) return;
                   setSedangResizeRuangan({
                     id,
-                    startX: Math.round((e.clientX - rect.left) / skalaZoom),
-                    startY: Math.round((e.clientY - rect.top) / skalaZoom),
+                    startX: hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom)?.x || 0,
+                    startY: hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom)?.y || 0,
                     startW: rm.w,
                     startH: rm.h,
                   });
@@ -2161,16 +2196,17 @@ void loop() {
                       bangunJalurSikuWokwi(
                         sedangTarikKabelDariPin.xAsal,
                         sedangTarikKabelDariPin.yAsal,
-                        posisiKursorKanvas.x,
-                        posisiKursorKanvas.y
+                        pinSnapTarget ? pinSnapTarget.absX : posisiKursorKanvas.x,
+                        pinSnapTarget ? pinSnapTarget.absY : posisiKursorKanvas.y
                       ).d
                     }
                     stroke={warnaKabelAktif}
                     strokeWidth="3.2"
-                    strokeDasharray="6 4"
+                    strokeDasharray={pinSnapTarget ? "none" : "6 4"}
                     fill="none"
                   />
                 )}
+              {pinSnapTarget && (<g style={{ pointerEvents: "none" }}><circle cx={pinSnapTarget.absX} cy={pinSnapTarget.absY} r="11" fill="rgba(16,185,129,0.22)" stroke="#34d399" strokeWidth="2.5" /><circle cx={pinSnapTarget.absX} cy={pinSnapTarget.absY} r="4" fill="#ffffff" /></g>)}
               </svg>
 
               {hoveredPinInfo && (
@@ -2232,9 +2268,9 @@ void loop() {
                       e.stopPropagation();
                       setIdKomponenTerpilih(node.id);
                       if (adalahMcu) setIdTabMcuAktif(node.id);
-                      setSedangGeserId(node.id);
+                      const posMulai = hitungKoordinatKanvasPresisi(e.clientX, e.clientY, canvasInnerRef.current || containerRef.current, skalaZoom); dragOffsetRef.current = posMulai ? { x: posMulai.x - node.x, y: posMulai.y - node.y } : { x: 65, y: 40 }; setSedangGeserId(node.id);
                     }}
-                    className={`absolute rounded-2xl cursor-move transition-all ${
+                    className={`absolute rounded-2xl cursor-move ${sedangGeserId === node.id ? "shadow-2xl" : "transition-shadow"} ${
                       aktifDipilih ? "ring-2 ring-emerald-400 z-25" : "z-20"
                     } ${
                       !terhubungKeRangkaianAktif
@@ -2391,7 +2427,7 @@ void loop() {
                                 setSedangTarikKabelDariPin(null);
                               }
                             }}
-                            className={`absolute w-[12px] h-[12px] rounded-full cursor-crosshair transition-transform hover:scale-175 hover:ring-2 hover:ring-amber-400 z-45 pointer-events-auto flex items-center justify-center ${
+                            className={`absolute w-[12px] h-[12px] rounded-full cursor-crosshair after:content-[''] after:absolute after:-inset-2 after:rounded-full transition-transform hover:scale-175 hover:ring-2 hover:ring-amber-400 z-45 pointer-events-auto flex items-center justify-center ${
                               sedangAsal
                                 ? "scale-175 ring-2 ring-amber-300 animate-ping"
                                 : "border border-slate-950"
