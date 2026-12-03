@@ -50,7 +50,7 @@ export function ambilKonfigurasiRentangKomponen(tipe: string): KonfigurasiRentan
       };
     case "gps_neo6m":
       return {
-        punyaSlider: true,
+        punyaSlider: false,
         labelParameter: "Jumlah Satelit GPS Terkunci & Kecepatan (NEO-6M)",
         min: 0,
         max: 120,

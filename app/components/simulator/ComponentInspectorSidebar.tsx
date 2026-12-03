@@ -1,4 +1,5 @@
 "use client";
+import { GpsCoordinateInspectorBox } from "./GpsCoordinateInspectorBox";
 
 import React from "react";
 import { Sliders, CopyPlus, Trash2, Power, Info } from "lucide-react";

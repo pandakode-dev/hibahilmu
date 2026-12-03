@@ -92,6 +92,8 @@ export interface NodeKomponenKanvas {
   y: number;
   nilaiResistor?: number;
   nilaiSensor?: number;
+  latitude?: number;
+  longitude?: number;
   nyala?: boolean;
 }
 
@@ -2211,7 +2213,7 @@ void loop() {
                   setIdKomponenTerhubungKeMcuRunning.has(node.id);
                 const statusNyalaEfektif =
                   Boolean(node.nyala) && terhubungKeRangkaianAktif;
-                const teksTelemetriAtas = ambilTeksTelemetriKomponen(
+                const teksTelemetriAtas = node.tipe === "gps_neo6m" ? `📍 ${(node.latitude ?? 1.6667).toFixed(4)}, ${(node.longitude ?? 101.4500).toFixed(4)}` : ambilTeksTelemetriKomponen(
                   node.tipe,
                   node.nilaiSensor,
                   statusNyalaEfektif
