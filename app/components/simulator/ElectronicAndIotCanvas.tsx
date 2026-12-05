@@ -1,4 +1,5 @@
 "use client";
+import { FullscreenAndScreenshotControls } from "./CanvasFullscreenAndScreenshotBar";
 import { hitungKoordinatKanvasPresisi, cariPinTerdekatUntukSnap, snapHalusKeGrid } from "./canvasInteractionHelpers";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
@@ -177,6 +178,7 @@ export const ElectronicAndIotCanvas: React.FC<CanvasProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasInnerRef = useRef<HTMLDivElement | null>(null);
+  const blynkAreaRef = useRef<HTMLDivElement | null>(null);
   const dragOffsetRef = useRef<{ x: number; y: number }>({ x: 65, y: 40 });
   const rafMoveRef = useRef<number | null>(null);
 
@@ -1886,6 +1888,7 @@ void loop() {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
+            <FullscreenAndScreenshotControls fullscreenRef={containerRef} screenshotRef={canvasInnerRef} namaFilePrefix="rangkaian_simulator" labelArea="Rangkaian" warnaLatarScreenshot={latarKanvasTerang ? "#f8fafc" : "#070d19"} />
             <span className="text-[11px] font-bold text-slate-400 mr-1">
               Warna Kabel:
             </span>
@@ -2512,7 +2515,11 @@ void loop() {
 
       {/* PANEL DASHBOARD IOT CLOUD: KANVAS BEBAS 2D BLYNK STUDIO */}
       {mode === "wokwi" && bukaDashboardIot && (
-        <IotCloudBlynkPanel
+        <div ref={blynkAreaRef} className="bg-slate-950 rounded-3xl p-2 space-y-2 overflow-auto">
+          <div className="flex justify-end px-2 pt-1">
+            <FullscreenAndScreenshotControls fullscreenRef={blynkAreaRef} namaFilePrefix="dashboard_iot_blynk" labelArea="Dashboard IoT" warnaLatarScreenshot="#020617" />
+          </div>
+          <IotCloudBlynkPanel
           nodesKanvas={nodesSaatIni}
           userLogin={userLogin}
           idProjectAktif={idProjectSaatIni}
@@ -2544,6 +2551,7 @@ void loop() {
             if (onUpdateKodeDariCloud) onUpdateKodeDariCloud(kodeBaru);
           }}
         />
+        </div>
       )}
     </div>
   );
