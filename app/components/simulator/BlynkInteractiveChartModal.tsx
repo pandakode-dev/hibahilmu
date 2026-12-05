@@ -1,9 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { toPng } from "html-to-image";
 import {
   Activity,
   BarChart3,
+  Camera,
+  Check,
+  Loader2,
   Maximize2,
   PieChart,
   RotateCcw,
@@ -49,9 +54,13 @@ export const BlynkLiveSuperChartWidget: React.FC<{
   const palet = WARNA_HEX_MAP[warna] || WARNA_HEX_MAP.emerald;
   const nilaiAman = Number.isFinite(nilaiSekarang) ? nilaiSekarang : 0;
 
+  const popupCardRef = useRef<HTMLDivElement | null>(null);
   const [tipeGrafik, setTipeGrafik] = useState<TipeGrafikBlynk>("line");
   const [bukaPopup, setBukaPopup] = useState<boolean>(false);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [sedangSsPopup, setSedangSsPopup] = useState<boolean>(false);
+  const [suksesSsPopup, setSuksesSsPopup] = useState<boolean>(false);
+
   const [riwayat, setRiwayat] = useState<TitikDataGrafik[]>(() => {
     const sekarang = new Date();
     return Array.from({ length: 8 }).map((_, idx) => {
@@ -61,7 +70,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
     });
   });
 
-  // Catat setiap perubahan nilai sensor secara real-time (maksimal 20 titik terakhir)
   useEffect(() => {
     const jam = new Date().toLocaleTimeString("id-ID", { hour12: false });
     setRiwayat((prev) => {
@@ -73,7 +81,33 @@ export const BlynkLiveSuperChartWidget: React.FC<{
     });
   }, [nilaiAman]);
 
-  // Statistik ringkas Y
+  const handleScreenshotPopup = async () => {
+    if (!popupCardRef.current || sedangSsPopup) return;
+    setSedangSsPopup(true);
+    setSuksesSsPopup(false);
+    try {
+      const dataUrl = await toPng(popupCardRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+        backgroundColor: "#020617",
+      });
+      const stempel = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+      const link = document.createElement("a");
+      link.download = `grafik_${virtualPin}_${tipeGrafik}_${stempel}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setSuksesSsPopup(true);
+      setTimeout(() => setSuksesSsPopup(false), 2500);
+    } catch (err) {
+      console.error("Gagal screenshot grafik popup:", err);
+      alert("Gagal mengambil screenshot grafik.");
+    } finally {
+      setSedangSsPopup(false);
+    }
+  };
+
   const stats = useMemo(() => {
     const vals = riwayat.map((r) => r.nilai);
     const min = Math.min(...vals);
@@ -84,7 +118,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
     return { min, max, avg, yMin, yMax };
   }, [riwayat]);
 
-  // Distribusi data untuk Pie Chart (Rendah / Sedang / Tinggi)
   const dataPie = useMemo(() => {
     const rentang = Math.max(1, stats.max - stats.min);
     const batas1 = stats.min + rentang / 3;
@@ -105,7 +138,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
     ];
   }, [riwayat, stats, satuan]);
 
-  // Helper menggambar busur Pie/Donut
   const renderPieSvg = (ukuranPx: number) => {
     const cx = ukuranPx / 2;
     const cy = ukuranPx / 2;
@@ -149,7 +181,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
     );
   };
 
-  // Helper menggambar koordinat (X, Y) untuk Line / Area / Bar / Scatter
   const renderCartesianSvg = (w: number, h: number, tampilkanSumbu: boolean) => {
     const padL = tampilkanSumbu ? 56 : 8;
     const padR = tampilkanSumbu ? 20 : 8;
@@ -183,7 +214,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
           </linearGradient>
         </defs>
 
-        {/* Grid & Label Sumbu Y */}
         {tampilkanSumbu &&
           [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
             const yPos = padT + plotH - f * plotH;
@@ -199,7 +229,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
             );
           })}
 
-        {/* Garis Sumbu X & Y */}
         {tampilkanSumbu && (
           <>
             <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#475569" strokeWidth="1.5" />
@@ -207,7 +236,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
           </>
         )}
 
-        {/* Plot Data Sesuai Tipe */}
         {tipeGrafik === "area" && <path d={areaPath} fill={`url(#grad-${virtualPin})`} />}
         {(tipeGrafik === "line" || tipeGrafik === "area") && (
           <path d={linePath} fill="none" stroke={palet.muda} strokeWidth={tampilkanSumbu ? 3 : 2.2} strokeLinejoin="round" />
@@ -230,7 +258,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
             />
           ))}
 
-        {/* Titik Data Interaktif (Line, Area, Scatter) */}
         {tipeGrafik !== "bar" &&
           coords.map((c) => (
             <g key={c.idx}>
@@ -248,7 +275,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
             </g>
           ))}
 
-        {/* Label Sumbu X (Waktu) */}
         {tampilkanSumbu &&
           coords
             .filter((_, i) => i === 0 || i === coords.length - 1 || i % Math.max(1, Math.floor(coords.length / 5)) === 0)
@@ -258,7 +284,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
               </text>
             ))}
 
-        {/* Tooltip Koordinat (X, Y) Saat Hover di Popup */}
         {tampilkanSumbu && hoverIdx !== null && coords[hoverIdx] && (
           <g pointerEvents="none">
             <line
@@ -309,7 +334,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
 
   return (
     <div className="w-full h-full flex flex-col gap-1.5">
-      {/* Header Mini di Dalam Kartu Widget */}
       <div className="flex items-center justify-between gap-1 text-[10px]">
         <div className="flex items-center gap-1">
           {(["line", "bar", "pie"] as TipeGrafikBlynk[]).map((t) => (
@@ -350,7 +374,6 @@ export const BlynkLiveSuperChartWidget: React.FC<{
         </div>
       </div>
 
-      {/* Area Preview Grafik (Klik untuk Buka Popup Besar) */}
       <div
         onClick={(e) => {
           e.stopPropagation();
@@ -364,135 +387,163 @@ export const BlynkLiveSuperChartWidget: React.FC<{
         </span>
       </div>
 
-      {/* ================= POPUP MODAL GRAFIK BESAR INTERAKTIF ================= */}
-      {bukaPopup && (
-        <div
-          onClick={(e) => {
-            e.stopPropagation();
-            setBukaPopup(false);
-          }}
-          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+      {/* ================= POPUP MODAL DI-PORTAL KE BODY (BEBAS TERTIMPA) ================= */}
+      {bukaPopup &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-slate-950 border-2 border-emerald-500/60 rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl text-white"
+            onClick={(e) => {
+              e.stopPropagation();
+              setBukaPopup(false);
+            }}
+            className="fixed inset-0 z-[99999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
           >
-            {/* Header Modal */}
-            <div className="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-mono font-black text-xs">
-                    {virtualPin}
-                  </span>
-                  <h3 className="font-black text-base sm:text-lg text-white">
-                    {judul}
-                  </h3>
+            <div
+              ref={popupCardRef}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-slate-950 border-2 border-emerald-500/60 rounded-3xl max-w-4xl w-full p-5 sm:p-6 space-y-4 shadow-2xl text-white"
+            >
+              <div className="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-mono font-black text-xs">
+                      {virtualPin}
+                    </span>
+                    <h3 className="font-black text-base sm:text-lg text-white">
+                      {judul}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Arahkan kursor pada titik/batang grafik untuk melihat nilai koordinat (X: Waktu, Y: {satuan || "Nilai"}) secara presisi.
+                  </p>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Arahkan kursor pada titik/batang grafik untuk melihat nilai koordinat (X: Waktu, Y: {satuan || "Nilai"}) secara presisi.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBukaPopup(false)}
-                className="p-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            {/* Pilihan 5 Tipe Grafik + Tombol Reset */}
-            <div className="flex flex-wrap justify-between items-center gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {PILIHAN_TIPE_GRAFIK.map((item) => (
+                <div className="flex items-center gap-2">
                   <button
-                    key={item.id}
                     type="button"
-                    onClick={() => setTipeGrafik(item.id)}
-                    className={`px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 cursor-pointer border transition ${
-                      tipeGrafik === item.id
-                        ? "bg-emerald-500 text-slate-950 border-white"
-                        : "bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-400"
+                    onClick={handleScreenshotPopup}
+                    disabled={sedangSsPopup}
+                    className={`px-3 py-2 rounded-xl font-black text-xs flex items-center gap-1.5 cursor-pointer border transition ${
+                      suksesSsPopup
+                        ? "bg-emerald-500 text-slate-950 border-emerald-300"
+                        : "bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400/60"
                     }`}
                   >
-                    {item.ikon} {item.label}
+                    {sedangSsPopup ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Memproses...
+                      </>
+                    ) : suksesSsPopup ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" /> Tersimpan (.PNG)
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-3.5 h-3.5" /> Screenshot Grafik
+                      </>
+                    )}
                   </button>
-                ))}
+
+                  <button
+                    type="button"
+                    onClick={() => setBukaPopup(false)}
+                    className="p-2 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setRiwayat([
-                    {
-                      waktu: new Date().toLocaleTimeString("id-ID", { hour12: false }),
-                      nilai: nilaiAman,
-                    },
-                  ])
-                }
-                className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Reset Riwayat
-              </button>
-            </div>
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {PILIHAN_TIPE_GRAFIK.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTipeGrafik(item.id)}
+                      className={`px-3 py-1.5 rounded-xl font-black text-xs flex items-center gap-1.5 cursor-pointer border transition ${
+                        tipeGrafik === item.id
+                          ? "bg-emerald-500 text-slate-950 border-white"
+                          : "bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-400"
+                      }`}
+                    >
+                      {item.ikon} {item.label}
+                    </button>
+                  ))}
+                </div>
 
-            {/* Ringkasan Statistik X & Y */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Nilai Terkini (Y)</div>
-                <div className="text-lg font-mono font-black text-emerald-400">
-                  {nilaiAman} {satuan}
-                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setRiwayat([
+                      {
+                        waktu: new Date().toLocaleTimeString("id-ID", { hour12: false }),
+                        nilai: nilaiAman,
+                      },
+                    ])
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset Riwayat
+                </button>
               </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Minimum (Y)</div>
-                <div className="text-lg font-mono font-black text-sky-400">
-                  {stats.min} {satuan}
-                </div>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Maksimum (Y)</div>
-                <div className="text-lg font-mono font-black text-rose-400">
-                  {stats.max} {satuan}
-                </div>
-              </div>
-              <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Rata-rata ({riwayat.length} Sampel X)</div>
-                <div className="text-lg font-mono font-black text-amber-300">
-                  {stats.avg.toFixed(1)} {satuan}
-                </div>
-              </div>
-            </div>
 
-            {/* Area Grafik Besar */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 h-[340px] flex items-center justify-center">
-              {tipeGrafik === "pie" ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center w-full max-w-2xl">
-                  <div className="h-[250px]">{renderPieSvg(240)}</div>
-                  <div className="space-y-3 text-xs">
-                    <div className="font-black text-amber-300 uppercase">
-                      Distribusi Zona Data ({riwayat.length} Sampel)
-                    </div>
-                    {dataPie.map((seg, i) => (
-                      <div key={i} className="flex items-center justify-between bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                        <div className="flex items-center gap-2">
-                          <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: seg.color }} />
-                          <span className="font-bold text-slate-200">{seg.label}</span>
-                        </div>
-                        <span className="font-mono font-black text-white">
-                          {seg.pct}% ({seg.count}x)
-                        </span>
-                      </div>
-                    ))}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Nilai Terkini (Y)</div>
+                  <div className="text-lg font-mono font-black text-emerald-400">
+                    {nilaiAman} {satuan}
                   </div>
                 </div>
-              ) : (
-                renderCartesianSvg(720, 320, true)
-              )}
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Minimum (Y)</div>
+                  <div className="text-lg font-mono font-black text-sky-400">
+                    {stats.min} {satuan}
+                  </div>
+                </div>
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Maksimum (Y)</div>
+                  <div className="text-lg font-mono font-black text-rose-400">
+                    {stats.max} {satuan}
+                  </div>
+                </div>
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+                  <div className="text-[10px] text-slate-400 uppercase font-bold">Rata-rata ({riwayat.length} Sampel X)</div>
+                  <div className="text-lg font-mono font-black text-amber-300">
+                    {stats.avg.toFixed(1)} {satuan}
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 h-[340px] flex items-center justify-center">
+                {tipeGrafik === "pie" ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center w-full max-w-2xl">
+                    <div className="h-[250px]">{renderPieSvg(240)}</div>
+                    <div className="space-y-3 text-xs">
+                      <div className="font-black text-amber-300 uppercase">
+                        Distribusi Zona Data ({riwayat.length} Sampel)
+                      </div>
+                      {dataPie.map((seg, i) => (
+                        <div key={i} className="flex items-center justify-between bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                          <div className="flex items-center gap-2">
+                            <span className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: seg.color }} />
+                            <span className="font-bold text-slate-200">{seg.label}</span>
+                          </div>
+                          <span className="font-mono font-black text-white">
+                            {seg.pct}% ({seg.count}x)
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  renderCartesianSvg(720, 320, true)
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
