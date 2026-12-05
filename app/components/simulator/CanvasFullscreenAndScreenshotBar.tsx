@@ -7,6 +7,7 @@ import { Camera, Check, Maximize, Minimize, Loader2 } from "lucide-react";
 interface FullscreenAndScreenshotProps {
   fullscreenRef: React.RefObject<HTMLElement | null>;
   screenshotRef?: React.RefObject<HTMLElement | null>;
+  screenshotSelector?: string;
   namaFilePrefix: string;
   labelArea: string;
   warnaLatarScreenshot?: string;
@@ -17,6 +18,7 @@ export const FullscreenAndScreenshotControls: React.FC<
 > = ({
   fullscreenRef,
   screenshotRef,
+  screenshotSelector,
   namaFilePrefix,
   labelArea,
   warnaLatarScreenshot = "#070d19",
@@ -54,16 +56,38 @@ export const FullscreenAndScreenshotControls: React.FC<
   };
 
   const handleScreenshot = async () => {
-    const target = screenshotRef?.current || fullscreenRef.current;
+    const target =
+      (screenshotSelector
+        ? (document.querySelector(screenshotSelector) as HTMLElement | null)
+        : null) ||
+      screenshotRef?.current ||
+      fullscreenRef.current;
+
     if (!target || sedangCapture) return;
 
     setSedangCapture(true);
     setBerhasilCapture(false);
     try {
+      const isAreaWidgetKhusus = Boolean(screenshotSelector);
+      const captureW = Math.max(target.scrollWidth, target.clientWidth);
+      const captureH = Math.max(target.scrollHeight, target.clientHeight);
+
       const dataUrl = await toPng(target, {
         cacheBust: true,
         pixelRatio: 2,
         backgroundColor: warnaLatarScreenshot,
+        ...(isAreaWidgetKhusus
+          ? {
+              width: captureW,
+              height: captureH,
+              style: {
+                overflow: "visible",
+                width: `${captureW}px`,
+                height: `${captureH}px`,
+                maxHeight: "none",
+              },
+            }
+          : {}),
         filter: (node) => {
           // Abaikan iframe eksternal (seperti OpenStreetMap) agar tidak terkena blokir CORS browser
           if (node instanceof HTMLElement && node.tagName === "IFRAME") {
@@ -123,7 +147,7 @@ export const FullscreenAndScreenshotControls: React.FC<
         type="button"
         onClick={handleScreenshot}
         disabled={sedangCapture}
-        title={`Unduh Screenshot PNG ${labelArea}`}
+        title={`Unduh Screenshot PNG Khusus Area ${labelArea}`}
         className={`px-3 py-1.5 rounded-xl font-black text-[11px] flex items-center gap-1.5 cursor-pointer border transition shadow-sm disabled:opacity-60 ${
           berhasilCapture
             ? "bg-emerald-500 text-slate-950 border-emerald-300"

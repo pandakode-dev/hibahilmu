@@ -2517,7 +2517,7 @@ void loop() {
       {mode === "wokwi" && bukaDashboardIot && (
         <div ref={blynkAreaRef} className="bg-slate-950 rounded-3xl p-2 space-y-2 overflow-auto">
           <div className="flex justify-end px-2 pt-1">
-            <FullscreenAndScreenshotControls fullscreenRef={blynkAreaRef} namaFilePrefix="dashboard_iot_blynk" labelArea="Dashboard IoT" warnaLatarScreenshot="#020617" />
+            <FullscreenAndScreenshotControls fullscreenRef={blynkAreaRef} screenshotSelector="#blynk-placed-widgets-canvas" namaFilePrefix="dashboard_iot_widgets" labelArea="Dashboard IoT" warnaLatarScreenshot="#020617" />
           </div>
           <IotCloudBlynkPanel
           nodesKanvas={nodesSaatIni}
