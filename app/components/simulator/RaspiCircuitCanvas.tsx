@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Plus, Trash2, Zap } from "lucide-react";
+import { Trash2, Zap } from "lucide-react";
 import { ambilLayoutRaspiVision } from "./raspiVisionConfig";
 import { TitikPinFisik } from "./pinoutDefinitions";
 import { VisualRaspiVisionHardware } from "./RaspiVisionHardwareVisuals";
 import { FullscreenAndScreenshotControls } from "./CanvasFullscreenAndScreenshotBar";
+import { isRaspiBoardType, ItemPaletRaspi } from "./RaspiComponentPalette";
 
 export interface RaspiNode {
   id: string;
@@ -38,7 +39,8 @@ export function ambilLayoutNodeRaspi(tipe: string): {
   tinggi: number;
   pins: TitikPinFisik[];
 } {
-  const layoutUtama = ambilLayoutRaspiVision(tipe);
+  const tipeLookup = isRaspiBoardType(tipe) ? "raspberry_pi_sbc" : tipe;
+  const layoutUtama = ambilLayoutRaspiVision(tipeLookup);
   if (layoutUtama) return layoutUtama;
 
   if (tipe === "raspi_led") {
@@ -149,7 +151,12 @@ export const RaspiCircuitCanvas: React.FC<{
   const dragOffset = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [tarikDari, setTarikDari] = useState<{ nodeId: string; pin: TitikPinFisik } | null>(null);
   const [kursor, setKursor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [hoverPinInfo, setHoverPinInfo] = useState<string | null>(null);
+  const [hoverPinPopup, setHoverPinPopup] = useState<{
+    x: number;
+    y: number;
+    nodeLabel: string;
+    pin: TitikPinFisik;
+  } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -159,7 +166,7 @@ export const RaspiCircuitCanvas: React.FC<{
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const raspiNode = nodes.find((n) => n.tipe === "raspberry_pi_sbc");
+  const raspiBoards = nodes.filter((n) => isRaspiBoardType(n.tipe));
 
   const getPinAbs = (node: RaspiNode, pinId: string) => {
     const lay = ambilLayoutNodeRaspi(node.tipe);
@@ -168,12 +175,12 @@ export const RaspiCircuitCanvas: React.FC<{
   };
 
   const cekKoneksiKeRaspi = (nodeId: string) => {
-    if (!raspiNode) return { wired: false, pinRaspi: [] as string[] };
-    if (nodeId === raspiNode.id) return { wired: true, pinRaspi: [] as string[] };
+    const isBoardIni = raspiBoards.some((b) => b.id === nodeId);
+    if (isBoardIni) return { wired: true, pinRaspi: [] as string[] };
     const pinRaspi: string[] = [];
     for (const w of wires) {
-      if (w.dariId === raspiNode.id && w.keId === nodeId) pinRaspi.push(w.pinAsal);
-      if (w.keId === raspiNode.id && w.dariId === nodeId) pinRaspi.push(w.pinTujuan);
+      if (raspiBoards.some((b) => b.id === w.dariId) && w.keId === nodeId) pinRaspi.push(w.pinAsal);
+      if (raspiBoards.some((b) => b.id === w.keId) && w.dariId === nodeId) pinRaspi.push(w.pinTujuan);
     }
     return { wired: pinRaspi.length > 0, pinRaspi };
   };
@@ -183,6 +190,32 @@ export const RaspiCircuitCanvas: React.FC<{
     if (!el) return { x: 0, y: 0 };
     const rect = el.getBoundingClientRect();
     return { x: Math.round(e.clientX - rect.left), y: Math.round(e.clientY - rect.top) };
+  };
+
+  const handleDropKomponen = (e: React.DragEvent) => {
+    e.preventDefault();
+    const raw = e.dataTransfer.getData("application/raspi-item");
+    if (!raw || !innerRef.current) return;
+    try {
+      const item: ItemPaletRaspi = JSON.parse(raw);
+      const rect = innerRef.current.getBoundingClientRect();
+      const xDrop = Math.max(10, Math.round((e.clientX - rect.left - 50) / 5) * 5);
+      const yDrop = Math.max(15, Math.round((e.clientY - rect.top - 30) / 5) * 5);
+      const count = nodes.filter((n) => n.tipe === item.tipe).length + 1;
+      setNodes((prev) => [
+        ...prev,
+        {
+          id: `${item.tipe}-${Date.now()}`,
+          tipe: item.tipe,
+          label: count > 1 ? `${item.label} #${count}` : item.label,
+          x: xDrop,
+          y: yDrop,
+        },
+      ]);
+      onLog(`[DROP] ${item.label} ditambahkan ke kanvas pada (${xDrop}, ${yDrop}).`);
+    } catch {
+      // Abaikan payload non-komponen
+    }
   };
 
   const handleMouseMove = (e: React.MouseEvent) => {
@@ -228,16 +261,6 @@ export const RaspiCircuitCanvas: React.FC<{
     setTarikDari(null);
   };
 
-  const tambahKomponenGpio = (tipe: "raspi_led" | "raspi_buzzer" | "raspi_relay", label: string) => {
-    const idx = nodes.filter((n) => n.tipe === tipe).length + 1;
-    const idBaru = `${tipe}-${Date.now()}`;
-    setNodes((prev) => [
-      ...prev,
-      { id: idBaru, tipe, label: `${label} #${idx}`, x: 520 + (idx % 3) * 20, y: 215 + (idx % 3) * 15 },
-    ]);
-    onLog(`[HARDWARE] ${label} #${idx} ditambahkan. Klik pin-nya lalu klik pin GPIO di Raspberry Pi!`);
-  };
-
   const semuaNodesUntukTft = [
     { tipe: "raspi_cam_module3", nilaiSensor: persenHijau },
     { tipe: "usb_webcam_hd", nilaiSensor: persenKering },
@@ -246,35 +269,14 @@ export const RaspiCircuitCanvas: React.FC<{
 
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+      {/* TOOLBAR WARNA KABEL + FULLSCREEN/SS */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-black text-emerald-400 uppercase flex items-center gap-1 mr-1">
-            <Zap className="w-3.5 h-3.5" /> Rangkaian Raspi:
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-black text-emerald-400 uppercase flex items-center gap-1">
+            <Zap className="w-3.5 h-3.5" /> Kanvas Rangkaian ({nodes.length} Komponen)
           </span>
-          <button
-            type="button"
-            onClick={() => tambahKomponenGpio("raspi_led", "LED Merah")}
-            className="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-200 border border-rose-500/40 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Plus className="w-3 h-3" /> LED
-          </button>
-          <button
-            type="button"
-            onClick={() => tambahKomponenGpio("raspi_buzzer", "Buzzer")}
-            className="px-2.5 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600 text-amber-200 border border-amber-500/40 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Plus className="w-3 h-3" /> Buzzer
-          </button>
-          <button
-            type="button"
-            onClick={() => tambahKomponenGpio("raspi_relay", "Relay 5V")}
-            className="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600 text-sky-200 border border-sky-500/40 text-[11px] font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <Plus className="w-3 h-3" /> Relay
-          </button>
-
-          <div className="flex items-center gap-1 ml-2 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
-            <span className="text-[10px] text-slate-400 font-bold">Kabel:</span>
+          <div className="flex items-center gap-1 bg-slate-950 px-2 py-1 rounded-lg border border-slate-800">
+            <span className="text-[10px] text-slate-400 font-bold">Warna Kabel:</span>
             {WARNA_KABEL.map((w) => (
               <button
                 key={w.hex}
@@ -299,6 +301,7 @@ export const RaspiCircuitCanvas: React.FC<{
         />
       </div>
 
+      {/* BAR DAFTAR KABEL TERPASANG */}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 text-[10px]">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-emerald-400 font-bold">Kabel ({wires.length}):</span>
@@ -321,23 +324,30 @@ export const RaspiCircuitCanvas: React.FC<{
         <span className="text-amber-300 font-mono font-bold">
           {tarikDari
             ? `⚡ Menarik dari ${tarikDari.pin.idPin} — klik pin tujuan (Esc batal)`
-            : hoverPinInfo || "Tip: Geser komponen atau klik 2 pin untuk menyambung kabel"}
+            : "Arahkan kursor ke titik pin untuk melihat popup info pin"}
         </span>
       </div>
 
+      {/* MEJA KANVAS RANGKAIAN (MENERIMA DRAG & DROP DARI GUDANG KOMPONEN) */}
       <div
         ref={outerRef}
-        className="w-full h-[400px] overflow-auto rounded-2xl border border-slate-800 bg-[#050b14]"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={handleDropKomponen}
+        className="w-full h-[410px] overflow-auto rounded-2xl border border-slate-800 bg-[#050b14]"
         style={{
           backgroundImage: "radial-gradient(#1e293b 1px, transparent 1px)",
           backgroundSize: "18px 18px",
         }}
         onMouseMove={handleMouseMove}
         onMouseUp={() => setDragId(null)}
-        onMouseLeave={() => setDragId(null)}
+        onMouseLeave={() => {
+          setDragId(null);
+          setHoverPinPopup(null);
+        }}
         onClick={() => setTarikDari(null)}
       >
-        <div ref={innerRef} className="relative min-w-[700px] min-h-[385px] w-full h-full select-none">
+        <div ref={innerRef} className="relative min-w-[700px] min-h-[395px] w-full h-full select-none">
+          {/* LAYER SVG KABEL */}
           <svg className="absolute inset-0 w-full h-full pointer-events-none z-20">
             {wires.map((w) => {
               const nA = nodes.find((n) => n.id === w.dariId);
@@ -365,21 +375,16 @@ export const RaspiCircuitCanvas: React.FC<{
                 const midX = Math.round((p1.x + kursor.x) / 2);
                 const d = `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${kursor.y} L ${kursor.x} ${kursor.y}`;
                 return (
-                  <path
-                    d={d}
-                    fill="none"
-                    stroke={warnaKabel}
-                    strokeWidth="2.5"
-                    strokeDasharray="6 4"
-                  />
+                  <path d={d} fill="none" stroke={warnaKabel} strokeWidth="2.5" strokeDasharray="6 4" />
                 );
               })()}
           </svg>
 
+          {/* LAYER KOMPONEN */}
           {nodes.map((node) => {
             const layout = ambilLayoutNodeRaspi(node.tipe);
             const { wired, pinRaspi } = cekKoneksiKeRaspi(node.id);
-            const isRaspi = node.tipe === "raspberry_pi_sbc";
+            const isRaspi = isRaspiBoardType(node.tipe);
             const isAktuatorGpio =
               node.tipe === "raspi_led" ||
               node.tipe === "raspi_buzzer" ||
@@ -436,21 +441,19 @@ export const RaspiCircuitCanvas: React.FC<{
                     >
                       {isRaspi ? (sedangJalan ? "RUN" : "STOP") : wired ? "WIRED" : "UNWIRED"}
                     </span>
-                    {isAktuatorGpio && (
-                      <button
-                        type="button"
-                        onMouseDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setNodes((prev) => prev.filter((x) => x.id !== node.id));
-                          setWires((prev) => prev.filter((w) => w.dariId !== node.id && w.keId !== node.id));
-                        }}
-                        className="text-rose-400 hover:text-rose-200 cursor-pointer"
-                        title="Hapus komponen"
-                      >
-                        <Trash2 className="w-2.5 h-2.5" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onMouseDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setNodes((prev) => prev.filter((x) => x.id !== node.id));
+                        setWires((prev) => prev.filter((w) => w.dariId !== node.id && w.keId !== node.id));
+                      }}
+                      className="text-rose-400 hover:text-rose-200 cursor-pointer"
+                      title="Hapus komponen"
+                    >
+                      <Trash2 className="w-2.5 h-2.5" />
+                    </button>
                   </div>
                 </div>
 
@@ -459,7 +462,7 @@ export const RaspiCircuitCanvas: React.FC<{
                     <VisualAktuatorGpio tipe={node.tipe} aktif={gpioMenyala} />
                   ) : (
                     <VisualRaspiVisionHardware
-                      tipe={node.tipe}
+                      tipe={isRaspi ? "raspberry_pi_sbc" : node.tipe}
                       nilaiSensor={nilaiKomponen}
                       nyala={nyalaEfektif}
                       ukuran="kanvas"
@@ -467,6 +470,7 @@ export const RaspiCircuitCanvas: React.FC<{
                     />
                   )}
 
+                  {/* Titik-Titik Pin Interaktif + Trigger Popup Tooltip */}
                   {layout.pins.map((pin) => {
                     const isGpioHigh = isRaspi && Boolean(gpioState[pin.idPin]);
                     const warnaTitik =
@@ -488,9 +492,11 @@ export const RaspiCircuitCanvas: React.FC<{
                         type="button"
                         onMouseDown={(e) => e.stopPropagation()}
                         onClick={(e) => handleKlikPin(e, node, pin)}
-                        onMouseEnter={() => setHoverPinInfo(`${node.label} • ${pin.nama}`)}
-                        onMouseLeave={() => setHoverPinInfo(null)}
-                        title={pin.nama}
+                        onMouseEnter={() => {
+                          const abs = getPinAbs(node, pin.idPin);
+                          setHoverPinPopup({ x: abs.x, y: abs.y, nodeLabel: node.label, pin });
+                        }}
+                        onMouseLeave={() => setHoverPinPopup(null)}
                         style={{
                           left: pin.x - 4.5,
                           top: pin.y - 4.5,
@@ -504,6 +510,32 @@ export const RaspiCircuitCanvas: React.FC<{
               </div>
             );
           })}
+
+          {/* POPUP TOOLTIP MENGAMBANG SAAT KURSOR DEKAT PIN (MIRIP IOT SIMULATOR) */}
+          {hoverPinPopup && (
+            <div
+              style={{
+                left: Math.min(520, Math.max(10, hoverPinPopup.x + 14)),
+                top: Math.max(8, hoverPinPopup.y - 48),
+              }}
+              className="absolute z-50 pointer-events-none bg-slate-950/95 border border-emerald-400/80 rounded-xl px-2.5 py-1.5 shadow-2xl min-w-[175px] max-w-[230px]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-mono font-black text-amber-300">
+                  #{hoverPinPopup.pin.nomorPin} {hoverPinPopup.pin.idPin}
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[8px] font-black">
+                  {hoverPinPopup.pin.kategori}
+                </span>
+              </div>
+              <div className="text-[10px] font-bold text-white leading-tight mt-0.5">
+                {hoverPinPopup.pin.nama}
+              </div>
+              <div className="text-[9px] text-slate-400 leading-tight mt-0.5">
+                {hoverPinPopup.pin.keterangan}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

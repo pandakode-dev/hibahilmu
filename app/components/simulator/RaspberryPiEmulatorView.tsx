@@ -4,6 +4,7 @@ import React, { useRef, useState } from "react";
 import { Camera, Cpu, Play, Sliders, Square, Upload } from "lucide-react";
 import { hitungRuleBasedBibitSawit } from "./raspiVisionConfig";
 import { RaspiCircuitCanvas, RaspiNode, RaspiWire } from "./RaspiCircuitCanvas";
+import { RaspiComponentPalette, ItemPaletRaspi } from "./RaspiComponentPalette";
 import {
   FILE_PYTHON_DEFAULTS,
   RaspiOsDesktopWindow,
@@ -11,16 +12,14 @@ import {
 } from "./RaspiOsDesktopWindow";
 
 const INITIAL_NODES: RaspiNode[] = [
-  { id: "rpi-main", tipe: "raspberry_pi_sbc", label: "Raspberry Pi 5 SBC", x: 18, y: 24 },
+  { id: "rpi-main", tipe: "raspberry_pi_4b", label: "Raspberry Pi 4 Model B", x: 18, y: 24 },
   { id: "rpi-cam", tipe: "raspi_cam_module3", label: "Pi Camera Module 3", x: 280, y: 24 },
-  { id: "rpi-usb", tipe: "usb_webcam_hd", label: "USB Webcam HD", x: 475, y: 24 },
   { id: "rpi-tft", tipe: "lcd_tft_touch_35", label: "LCD TFT Touchscreen 3.5\"", x: 285, y: 205 },
   { id: "rpi-led1", tipe: "raspi_led", label: "LED Indikator", x: 510, y: 215 },
 ];
 
 const INITIAL_WIRES: RaspiWire[] = [
   { id: "rw-1", dariId: "rpi-main", pinAsal: "CSI0", keId: "rpi-cam", pinTujuan: "CSI_RIBBON", warna: "#f97316" },
-  { id: "rw-2", dariId: "rpi-main", pinAsal: "USB3", keId: "rpi-usb", pinTujuan: "USB_OUT", warna: "#38bdf8" },
   { id: "rw-3", dariId: "rpi-main", pinAsal: "HDMI0", keId: "rpi-tft", pinTujuan: "HDMI_IN", warna: "#22c55e" },
   { id: "rw-4", dariId: "rpi-main", pinAsal: "GPIO11", keId: "rpi-tft", pinTujuan: "TOUCH_SPI", warna: "#eab308" },
   { id: "rw-5", dariId: "rpi-main", pinAsal: "GPIO17", keId: "rpi-led1", pinTujuan: "ANODA", warna: "#ef4444" },
@@ -231,7 +230,23 @@ export const RaspberryPiEmulatorView: React.FC = () => {
 
       {/* BARIS 1: KANVAS RANGKAIAN INTERAKTIF + PANEL PARAMETER CITRA */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        <div className="xl:col-span-8">
+        <div className="xl:col-span-8 space-y-3">
+          <RaspiComponentPalette
+            onTambahKlik={(item: ItemPaletRaspi) => {
+              const count = nodes.filter((n) => n.tipe === item.tipe).length + 1;
+              setNodes((prev) => [
+                ...prev,
+                {
+                  id: `${item.tipe}-${Date.now()}`,
+                  tipe: item.tipe,
+                  label: count > 1 ? `${item.label} #${count}` : item.label,
+                  x: 470 + (count % 3) * 20,
+                  y: 35 + (count % 3) * 20,
+                },
+              ]);
+              tambahLog(`[PALET] ${item.label} ditambahkan ke kanvas.`);
+            }}
+          />
           <RaspiCircuitCanvas
             nodes={nodes}
             setNodes={setNodes}
