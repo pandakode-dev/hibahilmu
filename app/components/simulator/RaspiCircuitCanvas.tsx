@@ -130,6 +130,7 @@ export const RaspiCircuitCanvas: React.FC<{
   persenHijau: number;
   persenKering: number;
   jumlahPelepah: number;
+  fontScale?: number;
   onLog: (pesan: string) => void;
 }> = ({
   nodes,
@@ -141,6 +142,7 @@ export const RaspiCircuitCanvas: React.FC<{
   persenHijau,
   persenKering,
   jumlahPelepah,
+  fontScale = 1,
   onLog,
 }) => {
   const outerRef = useRef<HTMLDivElement | null>(null);
@@ -466,7 +468,7 @@ export const RaspiCircuitCanvas: React.FC<{
                       nilaiSensor={nilaiKomponen}
                       nyala={nyalaEfektif}
                       ukuran="kanvas"
-                      semuaNodes={semuaNodesUntukTft}
+                      semuaNodes={semuaNodesUntukTft} fontScale={fontScale}
                     />
                   )}
 

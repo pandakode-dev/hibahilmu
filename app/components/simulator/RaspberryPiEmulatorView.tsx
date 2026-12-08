@@ -3,6 +3,8 @@
 import React, { useRef, useState } from "react";
 import { Camera, Cpu, Play, Sliders, Square, Upload } from "lucide-react";
 import { hitungRuleBasedBibitSawit } from "./raspiVisionConfig";
+import { jalankanPythonNyata, RaspiInterfaceConfig } from "./raspiPyodideEngine";
+import { buatInitialVirtualFs, eksekusiPerintahBash, VirtualFsState } from "./raspiVirtualFs";
 import { RaspiCircuitCanvas, RaspiNode, RaspiWire } from "./RaspiCircuitCanvas";
 import { RaspiComponentPalette, ItemPaletRaspi } from "./RaspiComponentPalette";
 import {
@@ -31,6 +33,17 @@ export const RaspberryPiEmulatorView: React.FC = () => {
   const [nodes, setNodes] = useState<RaspiNode[]>(INITIAL_NODES);
   const [wires, setWires] = useState<RaspiWire[]>(INITIAL_WIRES);
   const [sedangJalan, setSedangJalan] = useState<boolean>(true);
+  const [lcdFontScale, setLcdFontScale] = useState<number>(1.0);
+  const [pyodideStatus, setPyodideStatus] = useState<string>("Python 3.12");
+  const [sedangBoot, setSedangBoot] = useState<boolean>(false);
+  const [bukaConfig, setBukaConfig] = useState<boolean>(false);
+  const [raspiConfig, setRaspiConfig] = useState<RaspiInterfaceConfig>({
+    camera: true,
+    spi: true,
+    i2c: true,
+    ssh: true,
+  });
+  const [vfs, setVfs] = useState<VirtualFsState>(() => buatInitialVirtualFs(FILE_PYTHON_DEFAULTS));
   const [gpioState, setGpioState] = useState<Record<string, boolean>>({ GPIO17: true });
 
   const [kodeBibit, setKodeBibit] = useState<string>("B001");
@@ -49,7 +62,7 @@ export const RaspberryPiEmulatorView: React.FC = () => {
   const [logTerminal, setLogTerminal] = useState<string[]>([
     "Raspberry Pi OS (64-bit Bookworm) — Kernel Linux 6.6 aarch64",
     "pi@raspberrypi:~ $ python3 main_qc_sawit.py",
-    "[OK] Pi Cam 3 (CSI0), USB Webcam (USB3), LCD TFT (HDMI0), & LED (GPIO17) terhubung.",
+    "[OK] Pi Cam 3 (CSI0), LCD TFT (HDMI0), & LED (GPIO17) terhubung.",
     "[QC SAWIT] B001 | Hijau: 85% | Kering: 3% | Pelepah: 7 -> Skor: 100 (BAIK)",
   ]);
 
@@ -60,30 +73,81 @@ export const RaspberryPiEmulatorView: React.FC = () => {
     setLogTerminal((prev) => [...prev.slice(-30), `[${jam}] ${pesan}`]);
   };
 
-  const jalankanKodePython = (kode: string, namaFile: string) => {
+  const muatPresetRaspi = (preset: "pa_sawit" | "kiosk_7" | "gpio_lab") => {
+    if (preset === "pa_sawit") {
+      setNodes([
+        { id: "rpi-main", tipe: "raspberry_pi_4b", label: "Raspberry Pi 4 Model B", x: 18, y: 24 },
+        { id: "rpi-cam", tipe: "raspi_cam_module3", label: "Pi Camera Module 3", x: 280, y: 24 },
+        { id: "rpi-tft", tipe: "lcd_tft_touch_50", label: "LCD Touch 5.0\" HD", x: 280, y: 185 },
+      ]);
+      setWires([
+        { id: "rw-1", dariId: "rpi-main", pinAsal: "CSI0", keId: "rpi-cam", pinTujuan: "CSI_RIBBON", warna: "#f97316" },
+        { id: "rw-2", dariId: "rpi-main", pinAsal: "HDMI0", keId: "rpi-tft", pinTujuan: "HDMI_IN", warna: "#22c55e" },
+        { id: "rw-3", dariId: "rpi-main", pinAsal: "GPIO11", keId: "rpi-tft", pinTujuan: "TOUCH_SPI", warna: "#eab308" },
+      ]);
+      tambahLog("[PRESET] Proposal PA Bibit Sawit dimuat (Raspi 4B + Pi Cam 3 + LCD 5.0\").");
+    } else if (preset === "kiosk_7") {
+      setNodes([
+        { id: "rpi-main", tipe: "raspberry_pi_sbc", label: "Raspberry Pi 5 (8GB)", x: 18, y: 24 },
+        { id: "rpi-cam", tipe: "raspi_cam_module3", label: "Pi Camera Module 3", x: 275, y: 16 },
+        { id: "rpi-tft", tipe: "lcd_tft_touch_70", label: "LCD HDMI Touch 7.0\"", x: 275, y: 160 },
+      ]);
+      setWires([
+        { id: "rw-1", dariId: "rpi-main", pinAsal: "CSI0", keId: "rpi-cam", pinTujuan: "CSI_RIBBON", warna: "#f97316" },
+        { id: "rw-2", dariId: "rpi-main", pinAsal: "HDMI0", keId: "rpi-tft", pinTujuan: "HDMI_IN", warna: "#22c55e" },
+      ]);
+      setLcdFontScale(1.2);
+      tambahLog("[PRESET] Kiosk Monitor Besar 7.0\" dimuat (Raspi 5 + LCD 7.0\" + Font 120%).");
+    } else {
+      setNodes([
+        { id: "rpi-main", tipe: "raspberry_pi_sbc", label: "Raspberry Pi 5 (8GB)", x: 18, y: 24 },
+        { id: "rpi-led", tipe: "raspi_led", label: "LED Merah #1", x: 300, y: 35 },
+        { id: "rpi-buz", tipe: "raspi_buzzer", label: "Buzzer #1", x: 300, y: 145 },
+        { id: "rpi-rel", tipe: "raspi_relay", label: "Relay 5V #1", x: 300, y: 255 },
+      ]);
+      setWires([
+        { id: "rw-1", dariId: "rpi-main", pinAsal: "GPIO17", keId: "rpi-led", pinTujuan: "ANODA", warna: "#ef4444" },
+        { id: "rw-2", dariId: "rpi-main", pinAsal: "GPIO27", keId: "rpi-buz", pinTujuan: "SIG", warna: "#eab308" },
+        { id: "rw-3", dariId: "rpi-main", pinAsal: "GPIO18", keId: "rpi-rel", pinTujuan: "IN", warna: "#38bdf8" },
+      ]);
+      setFileAktif("gpio_control.py");
+      tambahLog("[PRESET] Lab 40-Pin GPIO dimuat (GPIO17->LED, GPIO27->Buzzer, GPIO18->Relay).");
+    }
+  };
+
+  const jalankanKodePython = async (kode: string, namaFile: string) => {
     setSedangJalan(true);
     tambahLog(`pi@raspberrypi:~ $ python3 ${namaFile}`);
 
-    // 1. Parse perintah GPIO.output(pin, HIGH/LOW) langsung ke state GPIO rangkaian
-    const updateGpio: Record<string, boolean> = { ...gpioState };
-    const regexGpio = /GPIO\.output\(\s*(\d+)\s*,\s*(?:GPIO\.)?(HIGH|LOW|1|0|True|False)\s*\)/g;
-    let m: RegExpExecArray | null;
-    while ((m = regexGpio.exec(kode)) !== null) {
-      const pinBcm = `GPIO${m[1]}`;
-      const isHigh = m[2] === "HIGH" || m[2] === "1" || m[2] === "True";
-      updateGpio[pinBcm] = isHigh;
-      tambahLog(`[RPi.GPIO] ${pinBcm} -> ${isHigh ? "HIGH (3.3V)" : "LOW (0V)"}`);
-    }
-    setGpioState(updateGpio);
+    setVfs((prev) => ({
+      ...prev,
+      files: { ...prev.files, [`/home/pi/${namaFile}`]: kode },
+    }));
 
-    // 2. Parse print("...") dari kode Python
-    const regexPrint = /print\(\s*["']([^"']+)["']\s*\)/g;
-    while ((m = regexPrint.exec(kode)) !== null) {
-      tambahLog(m[1]);
-    }
+    const ok = await jalankanPythonNyata(
+      kode,
+      {
+        gpioState,
+        raspiConfig,
+        persenHijau,
+        persenKering,
+        jumlahPelepah,
+        kodeBibit,
+        onGpioWrite: (pinBcm, isHigh) => {
+          setGpioState((prev) => ({ ...prev, [pinBcm]: isHigh }));
+        },
+        onPrint: (teks) => tambahLog(teks),
+        onCaptureFile: (path) => {
+          setVfs((prev) => ({
+            ...prev,
+            files: { ...prev.files, [path]: `[Captured Image ${kodeBibit}]` },
+          }));
+        },
+      },
+      setPyodideStatus
+    );
 
-    // 3. Jika menjalankan proyek sawit, tampilkan hasil kalkulasi Rule-Based Scoring
-    if (kode.includes("hitung_rule_based_scoring")) {
+    if (ok && kode.includes("hitung_rule_based_scoring")) {
       tambahLog(
         `[QC SAWIT] ${kodeBibit} | Hijau:${persenHijau}% (S:${hasil.sWarna}) | Kering:${persenKering}% (S:${hasil.sFisik}) | Pelepah:${jumlahPelepah} (S:${hasil.sPelepah}) => SKOR ${hasil.sAkhir} (${hasil.kategori})`
       );
@@ -91,30 +155,24 @@ export const RaspberryPiEmulatorView: React.FC = () => {
   };
 
   const handleExecTerminal = (cmd: string) => {
-    tambahLog(`pi@raspberrypi:~ $ ${cmd}`);
-    const lower = cmd.toLowerCase();
-    if (lower === "clear") {
+    tambahLog(`pi@raspberrypi:${vfs.cwd === "/home/pi" ? "~" : vfs.cwd} $ ${cmd}`);
+    const aktif = Object.entries(gpioState).filter(([, val]) => val).map(([k]) => k);
+    const res = eksekusiPerintahBash(cmd, vfs, {
+      gpioAktif: aktif,
+      cpuTemp: sedangJalan ? 48.6 : 41.2,
+      cameraAktif: raspiConfig.camera,
+    });
+    setVfs(res.fsBaru);
+    res.output.forEach((line) => tambahLog(line));
+
+    if (res.aksiKhusus?.tipe === "CLEAR") {
       setLogTerminal(["pi@raspberrypi:~ $ "]);
-    } else if (lower === "help") {
-      tambahLog("Perintah tersedia: ls, python3 main_qc_sawit.py, python3 gpio_control.py, pinout, vcgencmd measure_temp, uname -a, clear");
-    } else if (lower === "ls") {
-      tambahLog(Object.keys(filesPython).join("   ") + "   citra/   sawit_qc.db");
-    } else if (lower === "uname -a") {
-      tambahLog("Linux raspberrypi 6.6.51+rpt-rpi-2712 #1 SMP PREEMPT Debian aarch64 GNU/Linux");
-    } else if (lower === "vcgencmd measure_temp") {
-      tambahLog("temp=46.2'C");
-    } else if (lower === "pinout") {
-      const aktif = Object.entries(gpioState).filter(([, v]) => v).map(([k]) => k);
-      tambahLog(`Raspberry Pi 5 (40-Pin) | GPIO HIGH aktif: ${aktif.length ? aktif.join(", ") : "Tidak ada"}`);
-    } else if (lower.startsWith("python3 ")) {
-      const target = cmd.slice(8).trim();
-      if (filesPython[target]) {
-        jalankanKodePython(filesPython[target], target);
-      } else {
-        tambahLog(`python3: can't open file '${target}': [Errno 2] No such file or directory`);
-      }
-    } else {
-      tambahLog(`bash: ${cmd}: command not found (ketik 'help' untuk daftar perintah)`);
+    } else if (res.aksiKhusus?.tipe === "RASPI_CONFIG") {
+      setBukaConfig(true);
+    } else if (res.aksiKhusus?.tipe === "REBOOT") {
+      setSedangBoot(true);
+    } else if (res.aksiKhusus?.tipe === "RUN_PYTHON") {
+      jalankanKodePython(res.aksiKhusus.kode, res.aksiKhusus.namaFile);
     }
   };
 
@@ -228,7 +286,36 @@ export const RaspberryPiEmulatorView: React.FC = () => {
         </div>
       </div>
 
-      {/* BARIS 1: KANVAS RANGKAIAN INTERAKTIF + PANEL PARAMETER CITRA */}
+      {/* BAR PRESET PROYEK 1-KLIK & KONTROL UKURAN FONT LCD */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-slate-400 font-bold">Preset Cepat:</span>
+          <button type="button" onClick={() => muatPresetRaspi("pa_sawit")} className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/40 font-bold cursor-pointer">
+            🌴 PA Sawit (LCD 5&quot;)
+          </button>
+          <button type="button" onClick={() => muatPresetRaspi("kiosk_7")} className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500 text-sky-300 hover:text-slate-950 border border-sky-500/40 font-bold cursor-pointer">
+            🖥️ Kiosk Monitor 7&quot;
+          </button>
+          <button type="button" onClick={() => muatPresetRaspi("gpio_lab")} className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 border border-amber-500/40 font-bold cursor-pointer">
+            ⚡ Lab 40-Pin GPIO
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1">
+          <span className="text-slate-400 font-bold">Font LCD:</span>
+          <button type="button" onClick={() => setLcdFontScale((s) => Math.max(0.8, Math.round((s - 0.1) * 10) / 10))} className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-black cursor-pointer">
+            A-
+          </button>
+          <span className="font-mono font-bold text-amber-300 w-10 text-center">
+            {Math.round(lcdFontScale * 100)}%
+          </span>
+          <button type="button" onClick={() => setLcdFontScale((s) => Math.min(1.5, Math.round((s + 0.1) * 10) / 10))} className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-black cursor-pointer">
+            A+
+          </button>
+        </div>
+      </div>
+
+      {/* BARIS 1: GUDANG KOMPONEN + KANVAS RANGKAIAN + PANEL PARAMETER CITRA */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         <div className="xl:col-span-8 space-y-3">
           <RaspiComponentPalette
@@ -257,6 +344,7 @@ export const RaspberryPiEmulatorView: React.FC = () => {
             persenHijau={persenHijau}
             persenKering={persenKering}
             jumlahPelepah={jumlahPelepah}
+            fontScale={lcdFontScale}
             onLog={tambahLog}
           />
         </div>
@@ -362,6 +450,21 @@ export const RaspberryPiEmulatorView: React.FC = () => {
         jumlahPelepah={jumlahPelepah}
         riwayatDb={riwayatDb}
         onSimpanPemeriksaan={handleSimpanPemeriksaan}
+        cwd={vfs.cwd}
+        pyodideStatus={pyodideStatus}
+        sedangBoot={sedangBoot}
+        onSelesaiBoot={() => {
+          setSedangBoot(false);
+          tambahLog("[BOOT] Raspberry Pi OS siap digunakan.");
+        }}
+        bukaConfig={bukaConfig}
+        setBukaConfig={setBukaConfig}
+        raspiConfig={raspiConfig}
+        onUbahRaspiConfig={(cfg) => {
+          setRaspiConfig(cfg);
+          tambahLog(`[raspi-config] Camera:${cfg.camera ? "ON" : "OFF"}, SPI:${cfg.spi ? "ON" : "OFF"}, I2C:${cfg.i2c ? "ON" : "OFF"}`);
+        }}
+        onReboot={() => setSedangBoot(true)}
       />
     </div>
   );

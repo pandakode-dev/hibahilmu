@@ -11,6 +11,8 @@ import {
   Wifi,
 } from "lucide-react";
 import { hitungRuleBasedBibitSawit } from "./raspiVisionConfig";
+import { RaspiInterfaceConfig } from "./raspiPyodideEngine";
+import { RaspiBootOverlay, RaspiConfigModal } from "./RaspiBootAndConfigModal";
 
 export interface RiwayatSawitDb {
   id: number;
@@ -80,6 +82,15 @@ export const RaspiOsDesktopWindow: React.FC<{
   jumlahPelepah: number;
   riwayatDb: RiwayatSawitDb[];
   onSimpanPemeriksaan: () => void;
+  cwd?: string;
+  pyodideStatus?: string;
+  sedangBoot?: boolean;
+  onSelesaiBoot?: () => void;
+  bukaConfig?: boolean;
+  setBukaConfig?: (v: boolean) => void;
+  raspiConfig?: RaspiInterfaceConfig;
+  onUbahRaspiConfig?: (cfg: RaspiInterfaceConfig) => void;
+  onReboot?: () => void;
 }> = ({
   sedangJalan,
   fileAktif,
@@ -96,6 +107,15 @@ export const RaspiOsDesktopWindow: React.FC<{
   jumlahPelepah,
   riwayatDb,
   onSimpanPemeriksaan,
+  cwd = "/home/pi",
+  pyodideStatus = "Python 3.12",
+  sedangBoot = false,
+  onSelesaiBoot,
+  bukaConfig = false,
+  setBukaConfig,
+  raspiConfig = { camera: true, spi: true, i2c: true, ssh: true },
+  onUbahRaspiConfig,
+  onReboot,
 }) => {
   const [appAktif, setAppAktif] = useState<AppOs>("thonny");
   const [inputCmd, setInputCmd] = useState<string>("");
@@ -110,7 +130,9 @@ export const RaspiOsDesktopWindow: React.FC<{
   };
 
   return (
-    <div className="bg-[#0b1322] border-2 border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+    <div className="relative bg-[#0b1322] border-2 border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+      <RaspiBootOverlay aktif={sedangBoot} onSelesai={() => onSelesaiBoot?.()} />
+      <RaspiConfigModal buka={bukaConfig} config={raspiConfig} onUbah={(cfg) => onUbahRaspiConfig?.(cfg)} onTutup={() => setBukaConfig?.(false)} />
       {/* TASKBAR RASPBERRY PI OS (BOOKWORM) */}
       <div className="bg-slate-900 border-b border-slate-700 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -159,7 +181,9 @@ export const RaspiOsDesktopWindow: React.FC<{
           <span className="flex items-center gap-1 text-emerald-400">
             <Wifi className="w-3 h-3" /> wlan0
           </span>
-          <span className="text-amber-300">CPU 46°C</span>
+          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">{pyodideStatus}</span>
+          <button type="button" onClick={() => setBukaConfig?.(true)} className="px-2 py-0.5 rounded bg-blue-700 hover:bg-blue-600 text-white font-bold cursor-pointer">raspi-config</button>
+          <button type="button" onClick={() => onReboot?.()} className="px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-slate-200 font-bold cursor-pointer">Reboot</button>
           <span className={sedangJalan ? "text-emerald-400 font-bold" : "text-slate-500"}>
             {sedangJalan ? "● RUNNING" : "○ IDLE"}
           </span>
@@ -235,7 +259,7 @@ export const RaspiOsDesktopWindow: React.FC<{
               ))}
             </div>
             <form onSubmit={handleSubmitCmd} className="mt-2 pt-2 border-t border-slate-800 flex items-center gap-2">
-              <span className="text-sky-400 font-bold shrink-0">pi@raspberrypi:~ $</span>
+              <span className="text-sky-400 font-bold shrink-0">pi@raspberrypi:{cwd === "/home/pi" ? "~" : cwd} $</span>
               <input
                 type="text"
                 value={inputCmd}

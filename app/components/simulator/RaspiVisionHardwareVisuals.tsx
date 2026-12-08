@@ -9,7 +9,8 @@ export const VisualRaspiVisionHardware: React.FC<{
   nyala?: boolean;
   ukuran?: "ikon" | "kanvas";
   semuaNodes?: { tipe: string; nilaiSensor?: number }[];
-}> = ({ tipe, nilaiSensor = 0, nyala = true, ukuran = "kanvas", semuaNodes }) => {
+  fontScale?: number;
+}> = ({ tipe, nilaiSensor = 0, nyala = true, ukuran = "kanvas", semuaNodes, fontScale = 1 }) => {
   const isIkon = ukuran === "ikon";
 
   // --------------------------------------------------------------------------
