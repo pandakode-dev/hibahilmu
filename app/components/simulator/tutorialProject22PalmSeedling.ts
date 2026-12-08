@@ -97,8 +97,8 @@ export const PROYEK_22_PALM_SEEDLING_QC: PresetTutorialProject = {
       pinTujuan: "TOUCH_SPI",
       warna: "#eab308",
       titikSiku: [
-        { x: 126, y: 40 },
-        { x: 441, y: 355 },
+        { x: 268, y: 251 },
+        { x: 268, y: 352 }, { x: 441, y: 352 },
       ],
     },
   ],
