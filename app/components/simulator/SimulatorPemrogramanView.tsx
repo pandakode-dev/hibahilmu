@@ -1,4 +1,5 @@
 "use client";
+import { RaspberryPiEmulatorView } from "./RaspberryPiEmulatorView";
 
 import { HibahIlmuStudioSandboxSuite } from "./HibahIlmuStudioSandboxSuite";
 import { HibahIlmuIotGuideBannerAndModal } from "./HibahIlmuIotGuideAndTourModal";
@@ -160,8 +161,41 @@ export const SimulatorPemrogramanView: React.FC<SimulatorPemrogramanProps> = ({
     }
   };
 
+  const [bukaRaspiEmulator, setBukaRaspiEmulator] = useState<boolean>(false);
+
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5 mb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setBukaRaspiEmulator(false)}
+            className={`px-3.5 py-2 rounded-xl font-black text-xs cursor-pointer border transition ${
+              !bukaRaspiEmulator
+                ? "bg-emerald-500 text-slate-950 border-white"
+                : "bg-slate-950 text-slate-300 border-slate-700 hover:border-emerald-400"
+            }`}
+          >
+            🔌 Simulator ESP32 / Arduino &amp; IoT (21 Proyek)
+          </button>
+          <button
+            type="button"
+            onClick={() => setBukaRaspiEmulator(true)}
+            className={`px-3.5 py-2 rounded-xl font-black text-xs cursor-pointer border transition ${
+              bukaRaspiEmulator
+                ? "bg-rose-500 text-white border-white shadow"
+                : "bg-slate-950 text-rose-300 border-rose-500/40 hover:bg-rose-500/20"
+            }`}
+          >
+            🍓 Raspberry Pi Emulator (Python 3 • 40-Pin GPIO • OpenCV)
+          </button>
+        </div>
+      </div>
+
+      {bukaRaspiEmulator ? (
+        <RaspberryPiEmulatorView />
+      ) : (
+        <>
       {/* HEADER UTAMA SIMULATOR PROGRAMMING & IOT */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-emerald-950 text-white p-6 sm:p-8 rounded-[2rem] shadow-2xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5">
         <div className="space-y-2 max-w-3xl">
@@ -577,6 +611,9 @@ export const SimulatorPemrogramanView: React.FC<SimulatorPemrogramanProps> = ({
               )}
           </div>
         </div>
+      )}
+    
+        </>
       )}
     </div>
   );
