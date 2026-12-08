@@ -263,7 +263,7 @@ export function evaluasiRangkaianBerdasarkanKode(
       TIPE_MCU_LIST.includes(n.tipe) ||
       tp.includes("ldr") ||
       tp.includes("rfid") ||
-      tp.includes("soil") || tp.includes("rain_drop") || tp.includes("capacitive_soil") ||
+      tp.includes("soil") || tp.includes("rain_drop") || tp.includes("capacitive_soil") || tp.includes("raspi_cam") || tp.includes("usb_webcam") || tp.includes("lcd_tft_touch") ||
       tp.includes("tanah") ||
       tp.includes("dht") ||
       tp.includes("flame") ||
@@ -403,7 +403,21 @@ export function ambilPanduanLengkapProyek(
   const id = (proj.id || "").toLowerCase();
   const judul = (proj.judul || "").toLowerCase();
 
-    if (id.includes("p21") || judul.includes("jga25-370")) {
+      if (id.includes("p22") || judul.includes("kelapa sawit")) {
+    return {
+      kategoriLabel: "3. Pertanian, Tambak & Medis",
+      caraKerjaSingkat:
+        "Raspberry Pi menangkap citra daun bibit kelapa sawit via Pi Camera Module 3 / USB Webcam, mengekstrak % warna hijau & % kering (OpenCV HSV), menggabungkan input jumlah pelepah dengan Rule-Based Scoring (w_daun=0.6, w_pelepah=0.4), lalu menampilkan Skor Akhir & Kategori (BAIK/SEDANG/BURUK) di LCD TFT 3.5\" & Dashboard!",
+      inputYangDiubah: "Pi Camera 3 (% Hijau), USB Webcam (% Kering), & LCD TFT (Jumlah Pelepah)",
+      kondisiPemicuAktif: "Skor ≥ 80 (BAIK) | 60–79 (SEDANG) | < 60 (BURUK)",
+      responAktuator: "Layar LCD TFT 3.5\" menampilkan Skor Akhir + Kategori secara real-time",
+      langkahCepatUji: [
+        "Uji kondisi BAIK: Hijau = 85%, Kering = 3%, Pelepah = 7 -> Skor 100 (BAIK).",
+        "Uji kondisi BURUK: Turunkan Hijau ke 50%, naikkan Kering ke 20%, Pelepah = 4 -> Skor 40 (BURUK).",
+      ],
+    };
+  }
+  if (id.includes("p21") || judul.includes("jga25-370")) {
     return {
       kategoriLabel: "3. Pertanian, Tambak & Medis",
       caraKerjaSingkat:

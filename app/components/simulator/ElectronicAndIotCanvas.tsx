@@ -7,6 +7,8 @@ import { analisisKodeStudioLengkap, StudioCodeDrivenStatusBar } from "./wokwiStu
 import { DAFTAR_TIPE_CUSTOM_BARU, VisualCustomHardwareRealistis } from "./CustomHardwareVisualsJgaRainSoil";
 import { apakahDfrobotWaterSensor } from "./dfrobotWaterSensorsConfig";
 import { VisualDfrobotWaterSensor } from "./DfrobotWaterVisualsPart2";
+import { apakahRaspiVisionHardware } from "./raspiVisionConfig";
+import { VisualRaspiVisionHardware } from "./RaspiVisionHardwareVisuals";
 import { evaluasiRangkaianBerdasarkanKode } from "./codeDrivenCircuitEngine";
 import { TutorialProjectsCatalogModal } from "./TutorialProjectsCatalogModal";
 import {
@@ -1829,7 +1831,7 @@ void loop() {
                   </div>
 
                   <div className="h-11 flex items-center justify-center py-0.5 group-hover:scale-105 transition-transform">
-                    {apakahDfrobotWaterSensor(item.tipe) ? (<VisualDfrobotWaterSensor tipe={item.tipe} nilaiSensor={item.defaultSensor || 25} nyala={true} ukuran="ikon" />) : (DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(item.tipe) ? (<VisualCustomHardwareRealistis tipe={item.tipe} nilaiSensor={item.defaultSensor || 25} nyala={true} ukuran="ikon" />) : isBaru ? (
+                    {apakahRaspiVisionHardware(item.tipe) ? (<VisualRaspiVisionHardware tipe={item.tipe} nilaiSensor={item.defaultSensor || 85} nyala={true} ukuran="ikon" />) : apakahDfrobotWaterSensor(item.tipe) ? (<VisualDfrobotWaterSensor tipe={item.tipe} nilaiSensor={item.defaultSensor || 25} nyala={true} ukuran="ikon" />) : (DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(item.tipe) ? (<VisualCustomHardwareRealistis tipe={item.tipe} nilaiSensor={item.defaultSensor || 25} nyala={true} ukuran="ikon" />) : isBaru ? (
                       <VisualChipSensorTambahan
                         tipe={item.tipe}
                         nilaiSensor={item.defaultSensor || 25}
@@ -2330,7 +2332,7 @@ void loop() {
                           : "bg-slate-950/40"
                       }`}
                     >
-                      {apakahDfrobotWaterSensor(node.tipe) ? (<VisualDfrobotWaterSensor tipe={node.tipe} nilaiSensor={node.nilaiSensor} nyala={statusNyalaEfektif} ukuran="kanvas" />) : (DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(node.tipe) ? (<VisualCustomHardwareRealistis tipe={node.tipe} nilaiSensor={node.nilaiSensor} nyala={statusNyalaEfektif} ukuran="kanvas" />) : isSensorBaru ? (
+                      {apakahRaspiVisionHardware(node.tipe) ? (<VisualRaspiVisionHardware tipe={node.tipe} nilaiSensor={node.nilaiSensor} nyala={statusNyalaEfektif} ukuran="kanvas" semuaNodes={nodesSaatIni} />) : apakahDfrobotWaterSensor(node.tipe) ? (<VisualDfrobotWaterSensor tipe={node.tipe} nilaiSensor={node.nilaiSensor} nyala={statusNyalaEfektif} ukuran="kanvas" />) : (DAFTAR_TIPE_CUSTOM_BARU as readonly string[]).includes(node.tipe) ? (<VisualCustomHardwareRealistis tipe={node.tipe} nilaiSensor={node.nilaiSensor} nyala={statusNyalaEfektif} ukuran="kanvas" />) : isSensorBaru ? (
                         <VisualChipSensorTambahan
                           tipe={node.tipe}
                           nilaiSensor={node.nilaiSensor}

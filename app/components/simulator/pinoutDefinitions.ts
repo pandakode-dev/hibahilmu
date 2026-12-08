@@ -1,3 +1,4 @@
+import { ambilLayoutRaspiVision, ambilRentangRaspiVision } from "./raspiVisionConfig";
 import { ambilLayoutDfrobotWater, ambilRentangDfrobotWater } from "./dfrobotWaterSensorsConfig";
 import { ambilLayoutCustomHardware, ambilRentangCustomHardware } from "./CustomHardwareVisualsJgaRainSoil";
 // app/components/simulator/pinoutDefinitions.ts
@@ -32,6 +33,8 @@ export interface KonfigurasiRentangKomponen {
 }
 
 export function ambilKonfigurasiRentangKomponen(tipe: string): KonfigurasiRentangKomponen {
+  const raspiRentang = ambilRentangRaspiVision(tipe);
+  if (raspiRentang) return raspiRentang;
   const dfrobotRentang = ambilRentangDfrobotWater(tipe);
   if (dfrobotRentang) return dfrobotRentang;
   const customRentang = ambilRentangCustomHardware(tipe);
@@ -427,6 +430,8 @@ const ARDUINO_PINS_BAWAH: Omit<TitikPinFisik, "x" | "y" | "sisi" | "nomorPin">[]
 ];
 
 export function ambilLayoutFisikKomponen(tipe: string): LayoutFisikKomponen {
+  const raspiLayout = ambilLayoutRaspiVision(tipe);
+  if (raspiLayout) return raspiLayout;
   const dfrobotLayout = ambilLayoutDfrobotWater(tipe);
   if (dfrobotLayout) return dfrobotLayout;
   const customLayout = ambilLayoutCustomHardware(tipe);

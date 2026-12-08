@@ -1,4 +1,5 @@
 "use client";
+import { PALET_RASPI_VISION } from "./raspiVisionConfig";
 import { DAFTAR_TIPE_CUSTOM_BARU, PALET_CUSTOM_3_HARDWARE, VisualCustomHardwareRealistis } from "./CustomHardwareVisualsJgaRainSoil";
 // app/components/simulator/ExtendedSensorsAndAnimations.tsx
 import React, { useState } from "react";
@@ -1488,4 +1489,4 @@ export function ExtendedSensorLiveOverlay({
 
   return null;
 }
-export const TAMBAHAN_PALET_SENSOR_LENGKAP = [...PALET_CUSTOM_3_HARDWARE, ..._PALET_BASE_EXT];
+export const TAMBAHAN_PALET_SENSOR_LENGKAP = [...PALET_RASPI_VISION, ...PALET_CUSTOM_3_HARDWARE, ..._PALET_BASE_EXT];
