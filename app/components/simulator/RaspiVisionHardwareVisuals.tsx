@@ -18,8 +18,8 @@ export const VisualRaspiVisionHardware: React.FC<{
   if (tipe === "raspberry_pi_sbc") {
     return (
       <svg
-        viewBox="0 0 196 136"
-        className={isIkon ? "w-12 h-10" : "w-full h-full"}
+        viewBox="0 0 226 314"
+        className={isIkon ? "w-10 h-12" : "w-full h-full"}
       >
         <defs>
           <linearGradient id="raspiGreenPcb" x1="0" y1="0" x2="1" y2="1">
@@ -33,116 +33,92 @@ export const VisualRaspiVisionHardware: React.FC<{
           </linearGradient>
         </defs>
 
-        {/* PCB Utama Hijau Raspberry Pi */}
+        {/* PCB Utama Hijau Vertikal Raspberry Pi 5 */}
         <rect
-          x="8"
-          y="10"
-          width="174"
-          height="112"
-          rx="8"
+          x="10"
+          y="8"
+          width="210"
+          height="294"
+          rx="10"
           fill="url(#raspiGreenPcb)"
           stroke="#4ade80"
-          strokeWidth="1.4"
+          strokeWidth="1.5"
         />
 
         {/* 4 Lubang Baut Berbingkai Emas */}
         {[
-          [16, 18],
-          [134, 18],
-          [16, 114],
-          [134, 114],
+          [22, 20],
+          [176, 20],
+          [22, 236],
+          [176, 236],
         ].map(([cx, cy], i) => (
           <g key={i}>
-            <circle cx={cx} cy={cy} r="4.5" fill="#facc15" stroke="#a16207" strokeWidth="0.8" />
-            <circle cx={cx} cy={cy} r="2.3" fill="#0f172a" />
+            <circle cx={cx} cy={cy} r="5" fill="#facc15" stroke="#a16207" strokeWidth="0.9" />
+            <circle cx={cx} cy={cy} r="2.6" fill="#0f172a" />
           </g>
         ))}
 
-        {/* Header 40-Pin GPIO (2x20 Baris di Bagian Atas) */}
-        <rect x="26" y="13" width="100" height="12" rx="1.5" fill="#18181b" stroke="#52525b" strokeWidth="0.8" />
-        {Array.from({ length: 20 }).map((_, idx) => (
-          <g key={idx}>
-            <circle cx={29.5 + idx * 4.9} cy="16.5" r="1.2" fill="#facc15" />
-            <circle cx={29.5 + idx * 4.9} cy="21.5" r="1.2" fill="#e2e8f0" />
-          </g>
-        ))}
+        {/* Header 40-Pin GPIO Vertikal (2 Kolom x 20 Baris di Sisi Kanan) */}
+        <rect x="188" y="18" width="32" height="248" rx="3" fill="#18181b" stroke="#52525b" strokeWidth="1" />
+        <text
+          x="182"
+          y="142"
+          textAnchor="middle"
+          fontSize="6.5"
+          fill="#f8fafc"
+          fontFamily="monospace"
+          fontWeight="bold"
+          transform="rotate(-90 182 142)"
+        >
+          Raspberry Pi 5 • 40-PIN GPIO
+        </text>
 
-        {/* Modul Wi-Fi / Bluetooth Metal Shield (Kiri) */}
-        <rect
-          x="14"
-          y="36"
-          width="26"
-          height="32"
-          rx="2"
-          fill="url(#raspiMetalShield)"
-          stroke="#64748b"
-          strokeWidth="0.9"
-        />
-        {/* Ikon Raspberry Sederhana */}
-        <circle cx="27" cy="52" r="5" fill="#be123c" opacity="0.85" />
-        <ellipse cx="24.5" cy="46" rx="2.5" ry="1.4" fill="#15803d" />
-        <ellipse cx="29.5" cy="46" rx="2.5" ry="1.4" fill="#15803d" />
+        {/* Modul Wi-Fi / Bluetooth Metal Shield (Atas Kiri) */}
+        <rect x="34" y="34" width="46" height="42" rx="3" fill="url(#raspiMetalShield)" stroke="#64748b" strokeWidth="1" />
+        <circle cx="57" cy="57" r="8" fill="#be123c" opacity="0.9" />
+        <ellipse cx="53" cy="47" rx="4" ry="2.2" fill="#15803d" />
+        <ellipse cx="61" cy="47" rx="4" ry="2.2" fill="#15803d" />
 
-        {/* Prosesor Utama Broadcom Metal Heatspreader (Tengah) */}
-        <rect
-          x="60"
-          y="46"
-          width="34"
-          height="34"
-          rx="3"
-          fill="url(#raspiMetalShield)"
-          stroke="#475569"
-          strokeWidth="1.1"
-        />
-        <text x="77" y="61" textAnchor="middle" fontSize="5.2" fill="#1e293b" fontFamily="monospace" fontWeight="bold">
+        {/* Prosesor Broadcom Metal Heatspreader + RAM + RP1 */}
+        <rect x="52" y="100" width="52" height="52" rx="4" fill="url(#raspiMetalShield)" stroke="#475569" strokeWidth="1.2" />
+        <text x="78" y="123" textAnchor="middle" fontSize="6.5" fill="#1e293b" fontFamily="monospace" fontWeight="bold">
           BROADCOM
         </text>
-        <text x="77" y="69" textAnchor="middle" fontSize="4.6" fill="#475569" fontFamily="monospace">
-          ARM 64-bit
+        <text x="78" y="133" textAnchor="middle" fontSize="5.5" fill="#475569" fontFamily="monospace">
+          BCM2712
         </text>
 
-        {/* Chip RAM LPDDR4 Hitam & Chip I/O RP1 */}
-        <rect x="100" y="42" width="18" height="24" rx="1.5" fill="#0f172a" stroke="#334155" strokeWidth="0.8" />
-        <text x="109" y="56" textAnchor="middle" fontSize="4.2" fill="#94a3b8" fontFamily="monospace">RAM</text>
-        <rect x="104" y="72" width="22" height="20" rx="1.5" fill="#0f172a" stroke="#334155" strokeWidth="0.8" />
-        <text x="115" y="84" textAnchor="middle" fontSize="4.5" fill="#cbd5e1" fontFamily="monospace">RP1</text>
+        <rect x="112" y="104" width="36" height="44" rx="2" fill="#0f172a" stroke="#334155" strokeWidth="0.9" />
+        <text x="130" y="128" textAnchor="middle" fontSize="5.5" fill="#94a3b8" fontFamily="monospace">LPDDR4X</text>
 
-        {/* Teks Raspberry Pi 5 / 4B */}
-        <text x="66" y="36" fontSize="6" fill="#f8fafc" fontFamily="sans-serif" fontWeight="bold">
-          Raspberry Pi 5
-        </text>
+        <rect x="96" y="176" width="38" height="36" rx="2" fill="#0f172a" stroke="#334155" strokeWidth="0.9" />
+        <text x="115" y="196" textAnchor="middle" fontSize="6" fill="#cbd5e1" fontFamily="monospace" fontWeight="bold">RP1</text>
 
-        {/* Port USB-C Power, 2x Micro-HDMI, & 2x MIPI CSI/DSI di Tepi Bawah */}
-        <rect x="26" y="114" width="16" height="10" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="0.9" />
-        <text x="34" y="111" textAnchor="middle" fontSize="4.2" fill="#fef08a" fontFamily="monospace">USB-C</text>
+        {/* Port Tepi Kiri: USB-C, 2x Micro-HDMI, & 2x MIPI CAM/DISP */}
+        <rect x="6" y="42" width="16" height="24" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1" />
+        <text x="27" y="56" fontSize="5" fill="#fef08a" fontFamily="monospace" fontWeight="bold">USB-C</text>
 
-        <rect x="54" y="115" width="12" height="9" rx="1.5" fill="#cbd5e1" stroke="#475569" strokeWidth="0.9" />
-        <rect x="72" y="115" width="12" height="9" rx="1.5" fill="#cbd5e1" stroke="#475569" strokeWidth="0.9" />
-        <text x="69" y="111" textAnchor="middle" fontSize="4.5" fill="#f8fafc" fontFamily="monospace" fontWeight="bold">HDMI</text>
+        <rect x="6" y="92" width="14" height="20" rx="1.5" fill="#cbd5e1" stroke="#475569" strokeWidth="1" />
+        <rect x="6" y="126" width="14" height="20" rx="1.5" fill="#cbd5e1" stroke="#475569" strokeWidth="1" />
+        <text x="25" y="122" fontSize="5.5" fill="#f8fafc" fontFamily="monospace" fontWeight="bold">HDMI</text>
 
-        {/* 2 Slot Konektor Pita CSI/DSI (Krem-Cokelat) */}
-        <rect x="112" y="102" width="6" height="22" rx="1" fill="#fde68a" stroke="#92400e" strokeWidth="0.8" />
-        <rect x="128" y="102" width="6" height="22" rx="1" fill="#fde68a" stroke="#92400e" strokeWidth="0.8" />
-        <text x="123" y="99" textAnchor="middle" fontSize="4.2" fill="#fef08a" fontFamily="monospace">CSI/DSI</text>
+        <rect x="14" y="176" width="44" height="10" rx="1" fill="#fde68a" stroke="#92400e" strokeWidth="0.9" />
+        <rect x="14" y="196" width="44" height="10" rx="1" fill="#fde68a" stroke="#92400e" strokeWidth="0.9" />
+        <text x="36" y="172" textAnchor="middle" fontSize="4.8" fill="#fef08a" fontFamily="monospace">CAM/DISP 0</text>
 
-        {/* Port USB 2.0, USB 3.0 (Biru), & Gigabit Ethernet di Sisi Kanan */}
-        <rect x="160" y="16" width="28" height="24" rx="2" fill="url(#raspiMetalShield)" stroke="#475569" strokeWidth="1" />
-        <text x="174" y="30" textAnchor="middle" fontSize="4.5" fill="#1e293b" fontFamily="monospace" fontWeight="bold">USB2</text>
+        {/* Port Tepi Bawah: Gigabit Ethernet, USB 3.0 (Biru), & USB 2.0 */}
+        <rect x="20" y="256" width="46" height="52" rx="3" fill="url(#raspiMetalShield)" stroke="#475569" strokeWidth="1.2" />
+        <text x="43" y="284" textAnchor="middle" fontSize="6.5" fill="#1e293b" fontFamily="monospace" fontWeight="bold">ETH</text>
 
-        <rect x="160" y="45" width="28" height="24" rx="2" fill="url(#raspiMetalShield)" stroke="#2563eb" strokeWidth="1.2" />
-        <rect x="182" y="49" width="5" height="16" fill="#2563eb" />
-        <text x="171" y="59" textAnchor="middle" fontSize="4.5" fill="#1d4ed8" fontFamily="monospace" fontWeight="bold">USB3</text>
+        <rect x="92" y="258" width="44" height="50" rx="3" fill="url(#raspiMetalShield)" stroke="#2563eb" strokeWidth="1.4" />
+        <rect x="98" y="299" width="32" height="6" fill="#2563eb" />
+        <text x="114" y="282" textAnchor="middle" fontSize="6" fill="#1d4ed8" fontFamily="monospace" fontWeight="bold">USB3</text>
 
-        <rect x="158" y="75" width="32" height="32" rx="2" fill="url(#raspiMetalShield)" stroke="#475569" strokeWidth="1.1" />
-        <text x="174" y="93" textAnchor="middle" fontSize="4.8" fill="#1e293b" fontFamily="monospace" fontWeight="bold">ETH</text>
+        <rect x="146" y="258" width="42" height="50" rx="3" fill="url(#raspiMetalShield)" stroke="#475569" strokeWidth="1.1" />
+        <text x="167" y="282" textAnchor="middle" fontSize="6" fill="#1e293b" fontFamily="monospace" fontWeight="bold">USB2</text>
 
         {/* LED Power & Activity */}
-        <circle cx="16" cy="96" r="2.6" fill={nyala ? "#22c55e" : "#14532d"} />
-        {nyala && (
-          <circle cx="16" cy="103" r="2.2" fill="#facc15">
-            <animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite" />
-          </circle>
-        )}
+        <circle cx="16" cy="30" r="3" fill={nyala ? "#22c55e" : "#14532d"} />
       </svg>
     );
   }

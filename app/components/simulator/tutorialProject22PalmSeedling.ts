@@ -92,7 +92,7 @@ export const PROYEK_22_PALM_SEEDLING_QC: PresetTutorialProject = {
     {
       id: "p22-k4",
       dariId: "p22-raspi",
-      pinAsal: "SPI_TFT",
+      pinAsal: "GPIO11",
       keId: "p22-tft",
       pinTujuan: "TOUCH_SPI",
       warna: "#eab308",
