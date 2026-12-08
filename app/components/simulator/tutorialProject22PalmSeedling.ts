@@ -28,8 +28,8 @@ export const PROYEK_22_PALM_SEEDLING_QC: PresetTutorialProject = {
       id: "p22-picam",
       tipe: "raspi_cam_module3",
       label: "Pi Camera Module 3 CSI",
-      x: 280,
-      y: 25,
+      x: 270,
+      y: 65,
       nilaiSensor: 85, // % Hijau Daun (Hijau Normal -> Skor 100)
       nyala: true,
     },
@@ -37,8 +37,8 @@ export const PROYEK_22_PALM_SEEDLING_QC: PresetTutorialProject = {
       id: "p22-usbcam",
       tipe: "usb_webcam_hd",
       label: "USB Webcam HD",
-      x: 485,
-      y: 25,
+      x: 495,
+      y: 65,
       nilaiSensor: 3, // % Kering/Rusak (Normal -> Skor 100)
       nyala: true,
     },
