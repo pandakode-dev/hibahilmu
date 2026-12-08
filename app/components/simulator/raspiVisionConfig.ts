@@ -6,6 +6,8 @@ export const DAFTAR_TIPE_RASPI_VISION = [
   "raspi_cam_module3",
   "usb_webcam_hd",
   "lcd_tft_touch_35",
+  "lcd_tft_touch_50",
+  "lcd_tft_touch_70",
 ] as const;
 
 export function apakahRaspiVisionHardware(tipe: string): boolean {
@@ -127,7 +129,7 @@ const RASPI_40_GPIO_SPEC: {
 ];
 
 // ============================================================================
-// 1. PINOUT FISIK 4 PERANGKAT BARU (RASPI 40-PIN + PORT, CSI CAM, USB CAM, TFT)
+// 1. PINOUT FISIK PERANGKAT RASPI (RASPI 40-PIN, CSI CAM, USB CAM, LCD 3.5/5/7")
 // ============================================================================
 export function ambilLayoutRaspiVision(tipe: string): {
   lebar: number;
@@ -137,7 +139,7 @@ export function ambilLayoutRaspiVision(tipe: string): {
 } | null {
   if (tipe === "raspberry_pi_sbc") {
     const pin40: TitikPinFisik[] = RASPI_40_GPIO_SPEC.map((spec) => {
-      const baris = Math.floor((spec.no - 1) / 2); // 0..19
+      const baris = Math.floor((spec.no - 1) / 2);
       const kolomGanjil = spec.no % 2 === 1;
       return {
         idPin: spec.id,
@@ -235,6 +237,68 @@ export function ambilLayoutRaspiVision(tipe: string): {
     };
   }
 
+  if (tipe === "lcd_tft_touch_50") {
+    return {
+      lebar: 246,
+      tinggi: 162,
+      fungsiUtama:
+        "Layar LCD Touchscreen 5.0\" (800×480) — Tampilan skor Rule-Based Scoring & parameter daun lebih lega",
+      pins: [
+        {
+          idPin: "HDMI_IN",
+          nomorPin: 1,
+          nama: "Input Display HDMI (5.0\")",
+          x: 74,
+          y: 154,
+          sisi: "bawah",
+          kategori: "GPIO",
+          keterangan: "Hubungkan ke HDMI0 pada Raspberry Pi",
+        },
+        {
+          idPin: "TOUCH_SPI",
+          nomorPin: 2,
+          nama: "Touchscreen USB / SPI",
+          x: 172,
+          y: 154,
+          sisi: "bawah",
+          kategori: "SPI",
+          keterangan: "Hubungkan ke GPIO11 / USB pada Raspberry Pi",
+        },
+      ],
+    };
+  }
+
+  if (tipe === "lcd_tft_touch_70") {
+    return {
+      lebar: 316,
+      tinggi: 204,
+      fungsiUtama:
+        "Layar LCD HDMI Touchscreen 7.0\" (1024×600) — Monitor besar untuk Kiosk QC Bibit Sawit & Dashboard",
+      pins: [
+        {
+          idPin: "HDMI_IN",
+          nomorPin: 1,
+          nama: "Input Display HDMI (7.0\")",
+          x: 96,
+          y: 196,
+          sisi: "bawah",
+          kategori: "GPIO",
+          keterangan: "Hubungkan ke HDMI0 pada Raspberry Pi",
+        },
+        {
+          idPin: "TOUCH_SPI",
+          nomorPin: 2,
+          nama: "Touchscreen USB / SPI",
+          x: 220,
+          y: 196,
+          sisi: "bawah",
+          kategori: "SPI",
+          keterangan: "Hubungkan ke GPIO11 / USB pada Raspberry Pi",
+        },
+      ],
+    };
+  }
+
   if (tipe === "lcd_tft_touch_35") {
     return {
       lebar: 184,
@@ -270,7 +334,7 @@ export function ambilLayoutRaspiVision(tipe: string): {
 }
 
 // ============================================================================
-// 2. SLIDER INSPECTOR KANAN UNTUK 4 PERANGKAT BARU
+// 2. SLIDER INSPECTOR KANAN UNTUK PERANGKAT RASPI
 // ============================================================================
 export function ambilRentangRaspiVision(tipe: string): {
   punyaSlider: boolean;
@@ -321,7 +385,11 @@ export function ambilRentangRaspiVision(tipe: string): {
         "Tabel 3.5 PA: ≤ 5% Normal (Skor 100) | 6–15% Rusak Ringan (Skor 70) | > 15% Rusak Berat (Skor 40).",
     };
   }
-  if (tipe === "lcd_tft_touch_35") {
+  if (
+    tipe === "lcd_tft_touch_35" ||
+    tipe === "lcd_tft_touch_50" ||
+    tipe === "lcd_tft_touch_70"
+  ) {
     return {
       punyaSlider: true,
       labelParameter: "INPUT JUMLAH PELEPAH BIBIT (ACUAN: 6)",
