@@ -1,3 +1,4 @@
+import { ambilLayoutBimaHardware } from "./BimaHardwareVisuals";
 import { ambilLayoutRaspiVision, ambilRentangRaspiVision } from "./raspiVisionConfig";
 import { ambilLayoutDfrobotWater, ambilRentangDfrobotWater } from "./dfrobotWaterSensorsConfig";
 import { ambilLayoutCustomHardware, ambilRentangCustomHardware } from "./CustomHardwareVisualsJgaRainSoil";

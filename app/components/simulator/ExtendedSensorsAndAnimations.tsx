@@ -1,4 +1,5 @@
 "use client";
+import { apakahBimaHardware, PALET_BIMA_HW, VisualBimaHardware } from "./BimaHardwareVisuals";
 import { DAFTAR_TIPE_CUSTOM_BARU, PALET_CUSTOM_3_HARDWARE, VisualCustomHardwareRealistis } from "./CustomHardwareVisualsJgaRainSoil";
 // app/components/simulator/ExtendedSensorsAndAnimations.tsx
 import React, { useState } from "react";
