@@ -17,50 +17,50 @@ export const PROYEK_22_ESP32C6_NODE_UTAMA: PresetTutorialProject = {
     "DHT22 & GPS: DATA DHT22 (Hijau) -> GPIO2; GPS PPS (Pink) -> GPIO3, TXD (Oranye) -> GPIO4, RXD (Kuning) -> GPIO5.",
     "RS485 MAX485 & NPK: RO (Ungu) -> GPIO16, RE (Teal) & DE (Cyan) -> GPIO17, DI (Indigo) -> GPIO18, lalu A/B -> Probe NPK.",
   ],
-  nodes: [
-    { id: "p22-bat", tipe: "battery_shield_2s", label: "Battery 2S", x: 25, y: 25, nilaiSensor: 84, nyala: true },
-    { id: "p22-ina", tipe: "ina219_module", label: "INA219 I2C", x: 25, y: 245, nilaiSensor: 85, nyala: true },
-    { id: "p22-esp", tipe: "esp32_c6", label: "ESP32-C6 Node 1", x: 245, y: 70, nyala: true },
-    { id: "p22-dht", tipe: "dht22_3pin", label: "DHT22 3-Pin", x: 535, y: 20, nilaiSensor: 29, nyala: true },
-    { id: "p22-gps", tipe: "gps_neo6m", label: "GPS Neo-6M", x: 525, y: 185, nilaiSensor: 1, nyala: true },
-    { id: "p22-max", tipe: "max485_module", label: "MAX485", x: 525, y: 355, nilaiSensor: 1, nyala: true },
-    { id: "p22-npk", tipe: "npk_rs485_probe", label: "NPK RS485", x: 715, y: 330, nilaiSensor: 142, nyala: true },
+    nodes: [
+    { id: "p22-bat", tipe: "battery_shield_2s", label: "Battery 2S", x: 20, y: 20, nilaiSensor: 84, nyala: true },
+    { id: "p22-ina", tipe: "ina219_module", label: "INA219 I2C", x: 20, y: 255, nilaiSensor: 85, nyala: true },
+    { id: "p22-esp", tipe: "esp32_c6", label: "ESP32-C6 Node 1", x: 265, y: 75, nyala: true },
+    { id: "p22-dht", tipe: "dht22_3pin", label: "DHT22 3-Pin", x: 575, y: 20, nilaiSensor: 29, nyala: true },
+    { id: "p22-gps", tipe: "gps_neo6m", label: "GPS Neo-6M", x: 565, y: 195, nilaiSensor: 1, nyala: true },
+    { id: "p22-max", tipe: "max485_module", label: "MAX485", x: 565, y: 385, nilaiSensor: 1, nyala: true },
+    { id: "p22-npk", tipe: "npk_rs485_probe", label: "NPK RS485", x: 760, y: 360, nilaiSensor: 142, nyala: true },
   ],
   kabel: [
-    // === JALUR DAYA VCC (MERAH) ===
-    { id: "k22-v1", dariId: "p22-bat", pinAsal: "OUT_5V", keId: "p22-ina", pinTujuan: "VIN_PLUS", warna: "#ef4444", titikSiku: [] },
-    { id: "k22-v2", dariId: "p22-ina", pinAsal: "VIN_MINUS", keId: "p22-esp", pinTujuan: "5V", warna: "#dc2626", titikSiku: [] },
-    { id: "k22-v3", dariId: "p22-esp", pinAsal: "3V3", keId: "p22-ina", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [] },
-    { id: "k22-v4", dariId: "p22-esp", pinAsal: "3V3", keId: "p22-dht", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [] },
-    { id: "k22-v5", dariId: "p22-esp", pinAsal: "3V3", keId: "p22-gps", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [] },
+    // === JALUR DAYA VCC (MERAH) — LEWAT KORIDOR ATAS & SAMPING ===
+    { id: "k22-v1", dariId: "p22-bat", pinAsal: "OUT_5V", keId: "p22-ina", pinTujuan: "VIN_PLUS", warna: "#ef4444", titikSiku: [{ x: 154, y: 238 }, { x: 66, y: 238 }] },
+    { id: "k22-v2", dariId: "p22-ina", pinAsal: "VIN_MINUS", keId: "p22-esp", pinTujuan: "5V", warna: "#dc2626", titikSiku: [{ x: 168, y: 224 }, { x: 168, y: 36 }, { x: 445, y: 36 }] },
+    { id: "k22-v3", dariId: "p22-esp", pinAsal: "3V3", keId: "p22-ina", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [{ x: 236, y: 422 }, { x: 44, y: 422 }] },
+    { id: "k22-v4", dariId: "p22-esp", pinAsal: "3V3", keId: "p22-dht", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [{ x: 246, y: 24 }, { x: 530, y: 24 }, { x: 530, y: 168 }, { x: 598, y: 168 }] },
+    { id: "k22-v5", dariId: "p22-esp", pinAsal: "3V3", keId: "p22-gps", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [{ x: 254, y: 12 }, { x: 735, y: 12 }, { x: 735, y: 342 }, { x: 686, y: 342 }] },
 
-    // === JALUR GROUND (HITAM) ===
-    { id: "k22-g1", dariId: "p22-bat", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
-    { id: "k22-g2", dariId: "p22-ina", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
-    { id: "k22-g3", dariId: "p22-dht", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
-    { id: "k22-g4", dariId: "p22-gps", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
+    // === JALUR GROUND (HITAM) — LEWAT KORIDOR BAWAH ===
+    { id: "k22-g1", dariId: "p22-bat", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 182, y: 326 }] },
+    { id: "k22-g2", dariId: "p22-ina", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 68, y: 410 }, { x: 224, y: 410 }] },
+    { id: "k22-g3", dariId: "p22-dht", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 638, y: 188 }, { x: 514, y: 188 }, { x: 514, y: 332 }, { x: 246, y: 332 }] },
+    { id: "k22-g4", dariId: "p22-gps", pinAsal: "GND", keId: "p22-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 662, y: 354 }, { x: 236, y: 354 }] },
 
     // === JALUR I2C INA219 (BIRU MUDA & BIRU TUA) ===
-    { id: "k22-s1", dariId: "p22-esp", pinAsal: "GPIO6", keId: "p22-ina", pinTujuan: "SDA", warna: "#38bdf8", titikSiku: [] },
-    { id: "k22-s2", dariId: "p22-esp", pinAsal: "GPIO7", keId: "p22-ina", pinTujuan: "SCL", warna: "#2563eb", titikSiku: [] },
+    { id: "k22-s1", dariId: "p22-esp", pinAsal: "GPIO6", keId: "p22-ina", pinTujuan: "SDA", warna: "#38bdf8", titikSiku: [{ x: 210, y: 386 }, { x: 118, y: 386 }] },
+    { id: "k22-s2", dariId: "p22-esp", pinAsal: "GPIO7", keId: "p22-ina", pinTujuan: "SCL", warna: "#2563eb", titikSiku: [{ x: 198, y: 398 }, { x: 94, y: 398 }] },
 
-    // === JALUR DHT22 DATA (HIJAU) ===
-    { id: "k22-s3", dariId: "p22-esp", pinAsal: "GPIO2", keId: "p22-dht", pinTujuan: "DATA", warna: "#22c55e", titikSiku: [] },
+    // === JALUR DHT22 DATA (HIJAU) — LEWAT ATAS ESP32-C6 ===
+    { id: "k22-s3", dariId: "p22-esp", pinAsal: "GPIO2", keId: "p22-dht", pinTujuan: "DATA", warna: "#22c55e", titikSiku: [{ x: 224, y: 48 }, { x: 544, y: 48 }, { x: 544, y: 178 }, { x: 618, y: 178 }] },
 
-    // === JALUR GPS NEO-6M (PINK, ORANYE, KUNING) ===
-    { id: "k22-s4", dariId: "p22-esp", pinAsal: "GPIO3", keId: "p22-gps", pinTujuan: "PPS", warna: "#ec4899", titikSiku: [] },
-    { id: "k22-s5", dariId: "p22-esp", pinAsal: "GPIO4", keId: "p22-gps", pinTujuan: "TXD", warna: "#f97316", titikSiku: [] },
-    { id: "k22-s6", dariId: "p22-esp", pinAsal: "GPIO5", keId: "p22-gps", pinTujuan: "RXD", warna: "#eab308", titikSiku: [] },
+    // === JALUR GPS NEO-6M (PINK, ORANYE, KUNING) — LEWAT BAWAH ESP32-C6 ===
+    { id: "k22-s4", dariId: "p22-esp", pinAsal: "GPIO3", keId: "p22-gps", pinTujuan: "PPS", warna: "#ec4899", titikSiku: [{ x: 212, y: 364 }, { x: 590, y: 364 }] },
+    { id: "k22-s5", dariId: "p22-esp", pinAsal: "GPIO4", keId: "p22-gps", pinTujuan: "TXD", warna: "#f97316", titikSiku: [{ x: 200, y: 374 }, { x: 638, y: 374 }] },
+    { id: "k22-s6", dariId: "p22-esp", pinAsal: "GPIO5", keId: "p22-gps", pinTujuan: "RXD", warna: "#eab308", titikSiku: [{ x: 188, y: 384 }, { x: 614, y: 384 }] },
 
-    // === JALUR RS485 MAX485 (UNGU, TEAL, CYAN, INDIGO) ===
-    { id: "k22-r1", dariId: "p22-esp", pinAsal: "GPIO16", keId: "p22-max", pinTujuan: "RO", warna: "#a855f7", titikSiku: [] },
-    { id: "k22-r2", dariId: "p22-esp", pinAsal: "GPIO17", keId: "p22-max", pinTujuan: "RE", warna: "#14b8a6", titikSiku: [] },
-    { id: "k22-r3", dariId: "p22-esp", pinAsal: "GPIO17", keId: "p22-max", pinTujuan: "DE", warna: "#06b6d4", titikSiku: [] },
-    { id: "k22-r4", dariId: "p22-esp", pinAsal: "GPIO18", keId: "p22-max", pinTujuan: "DI", warna: "#818cf8", titikSiku: [] },
+    // === JALUR RS485 MAX485 (UNGU, TEAL, CYAN, INDIGO) — KORIDOR KANAN ESP32-C6 ===
+    { id: "k22-r1", dariId: "p22-esp", pinAsal: "GPIO16", keId: "p22-max", pinTujuan: "RO", warna: "#a855f7", titikSiku: [{ x: 456, y: 401 }] },
+    { id: "k22-r2", dariId: "p22-esp", pinAsal: "GPIO17", keId: "p22-max", pinTujuan: "RE", warna: "#14b8a6", titikSiku: [{ x: 468, y: 416 }] },
+    { id: "k22-r3", dariId: "p22-esp", pinAsal: "GPIO17", keId: "p22-max", pinTujuan: "DE", warna: "#06b6d4", titikSiku: [{ x: 480, y: 431 }] },
+    { id: "k22-r4", dariId: "p22-esp", pinAsal: "GPIO18", keId: "p22-max", pinTujuan: "DI", warna: "#818cf8", titikSiku: [{ x: 492, y: 446 }] },
 
     // === JALUR RS485 A/B KE PROBE NPK ===
-    { id: "k22-n1", dariId: "p22-max", pinAsal: "A", keId: "p22-npk", pinTujuan: "RS485_A", warna: "#eab308", titikSiku: [] },
-    { id: "k22-n2", dariId: "p22-max", pinAsal: "B", keId: "p22-npk", pinTujuan: "RS485_B", warna: "#0ea5e9", titikSiku: [] },
+    { id: "k22-n1", dariId: "p22-max", pinAsal: "A", keId: "p22-npk", pinTujuan: "RS485_A", warna: "#eab308", titikSiku: [{ x: 722, y: 386 }] },
+    { id: "k22-n2", dariId: "p22-max", pinAsal: "B", keId: "p22-npk", pinTujuan: "RS485_B", warna: "#0ea5e9", titikSiku: [{ x: 736, y: 408 }] },
   ],
   kodePerMcu: {
     "p22-esp": `// [C++ ARDUINO] PROYEK #22: NODE SENSOR UTAMA ESP32-C6 (BIMA PTM 2027)
@@ -143,38 +143,38 @@ export const PROYEK_23_ESP32C6_NODE_RELAY: PresetTutorialProject = {
     "I2C INA219: SDA (Biru Muda) -> GPIO6 dan SCL (Biru Tua) -> GPIO7.",
     "DHT22 & GPS: DATA DHT22 (Hijau) -> GPIO2; GPS PPS (Pink) -> GPIO3, TXD (Oranye) -> GPIO4, RXD (Kuning) -> GPIO5.",
   ],
-  nodes: [
-    { id: "p23-bat", tipe: "battery_shield_2s", label: "Battery 2S", x: 25, y: 25, nilaiSensor: 84, nyala: true },
-    { id: "p23-ina", tipe: "ina219_module", label: "INA219 Audit", x: 25, y: 245, nilaiSensor: 61, nyala: true },
-    { id: "p23-esp", tipe: "esp32_c6", label: "ESP32-C6 Relay", x: 245, y: 70, nyala: true },
-    { id: "p23-dht", tipe: "dht22_3pin", label: "DHT22 3-Pin", x: 535, y: 25, nilaiSensor: 28, nyala: true },
-    { id: "p23-gps", tipe: "gps_neo6m", label: "GPS Neo-6M", x: 525, y: 205, nilaiSensor: 1, nyala: true },
+    nodes: [
+    { id: "p23-bat", tipe: "battery_shield_2s", label: "Battery 2S", x: 20, y: 20, nilaiSensor: 84, nyala: true },
+    { id: "p23-ina", tipe: "ina219_module", label: "INA219 Audit", x: 20, y: 255, nilaiSensor: 61, nyala: true },
+    { id: "p23-esp", tipe: "esp32_c6", label: "ESP32-C6 Relay", x: 265, y: 75, nyala: true },
+    { id: "p23-dht", tipe: "dht22_3pin", label: "DHT22 3-Pin", x: 575, y: 20, nilaiSensor: 28, nyala: true },
+    { id: "p23-gps", tipe: "gps_neo6m", label: "GPS Neo-6M", x: 565, y: 225, nilaiSensor: 1, nyala: true },
   ],
   kabel: [
-    // === JALUR DAYA VCC (MERAH) ===
-    { id: "k23-v1", dariId: "p23-bat", pinAsal: "OUT_5V", keId: "p23-ina", pinTujuan: "VIN_PLUS", warna: "#ef4444", titikSiku: [] },
-    { id: "k23-v2", dariId: "p23-ina", pinAsal: "VIN_MINUS", keId: "p23-esp", pinTujuan: "5V", warna: "#dc2626", titikSiku: [] },
-    { id: "k23-v3", dariId: "p23-esp", pinAsal: "3V3", keId: "p23-ina", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [] },
-    { id: "k23-v4", dariId: "p23-esp", pinAsal: "3V3", keId: "p23-dht", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [] },
-    { id: "k23-v5", dariId: "p23-esp", pinAsal: "3V3", keId: "p23-gps", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [] },
+    // === JALUR DAYA VCC (MERAH) — LEWAT KORIDOR ATAS & SAMPING ===
+    { id: "k23-v1", dariId: "p23-bat", pinAsal: "OUT_5V", keId: "p23-ina", pinTujuan: "VIN_PLUS", warna: "#ef4444", titikSiku: [{ x: 154, y: 238 }, { x: 66, y: 238 }] },
+    { id: "k23-v2", dariId: "p23-ina", pinAsal: "VIN_MINUS", keId: "p23-esp", pinTujuan: "5V", warna: "#dc2626", titikSiku: [{ x: 168, y: 224 }, { x: 168, y: 36 }, { x: 445, y: 36 }] },
+    { id: "k23-v3", dariId: "p23-esp", pinAsal: "3V3", keId: "p23-ina", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [{ x: 236, y: 422 }, { x: 44, y: 422 }] },
+    { id: "k23-v4", dariId: "p23-esp", pinAsal: "3V3", keId: "p23-dht", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [{ x: 246, y: 24 }, { x: 530, y: 24 }, { x: 530, y: 174 }, { x: 598, y: 174 }] },
+    { id: "k23-v5", dariId: "p23-esp", pinAsal: "3V3", keId: "p23-gps", pinTujuan: "VCC", warna: "#ef4444", titikSiku: [{ x: 254, y: 12 }, { x: 735, y: 12 }, { x: 735, y: 416 }, { x: 686, y: 416 }] },
 
-    // === JALUR GROUND (HITAM) ===
-    { id: "k23-g1", dariId: "p23-bat", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
-    { id: "k23-g2", dariId: "p23-ina", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
-    { id: "k23-g3", dariId: "p23-dht", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
-    { id: "k23-g4", dariId: "p23-gps", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [] },
+    // === JALUR GROUND (HITAM) — LEWAT KORIDOR BAWAH ===
+    { id: "k23-g1", dariId: "p23-bat", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 182, y: 326 }] },
+    { id: "k23-g2", dariId: "p23-ina", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 68, y: 410 }, { x: 224, y: 410 }] },
+    { id: "k23-g3", dariId: "p23-dht", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 638, y: 196 }, { x: 514, y: 196 }, { x: 514, y: 348 }, { x: 246, y: 348 }] },
+    { id: "k23-g4", dariId: "p23-gps", pinAsal: "GND", keId: "p23-esp", pinTujuan: "GND", warna: "#18181b", titikSiku: [{ x: 662, y: 404 }, { x: 236, y: 404 }] },
 
     // === JALUR I2C INA219 (BIRU MUDA & BIRU TUA) ===
-    { id: "k23-s1", dariId: "p23-esp", pinAsal: "GPIO6", keId: "p23-ina", pinTujuan: "SDA", warna: "#38bdf8", titikSiku: [] },
-    { id: "k23-s2", dariId: "p23-esp", pinAsal: "GPIO7", keId: "p23-ina", pinTujuan: "SCL", warna: "#2563eb", titikSiku: [] },
+    { id: "k23-s1", dariId: "p23-esp", pinAsal: "GPIO6", keId: "p23-ina", pinTujuan: "SDA", warna: "#38bdf8", titikSiku: [{ x: 210, y: 386 }, { x: 118, y: 386 }] },
+    { id: "k23-s2", dariId: "p23-esp", pinAsal: "GPIO7", keId: "p23-ina", pinTujuan: "SCL", warna: "#2563eb", titikSiku: [{ x: 198, y: 398 }, { x: 94, y: 398 }] },
 
-    // === JALUR DHT22 DATA (HIJAU) ===
-    { id: "k23-s3", dariId: "p23-esp", pinAsal: "GPIO2", keId: "p23-dht", pinTujuan: "DATA", warna: "#22c55e", titikSiku: [] },
+    // === JALUR DHT22 DATA (HIJAU) — LEWAT ATAS ESP32-C6 ===
+    { id: "k23-s3", dariId: "p23-esp", pinAsal: "GPIO2", keId: "p23-dht", pinTujuan: "DATA", warna: "#22c55e", titikSiku: [{ x: 224, y: 48 }, { x: 544, y: 48 }, { x: 544, y: 185 }, { x: 618, y: 185 }] },
 
-    // === JALUR GPS NEO-6M (PINK, ORANYE, KUNING) ===
-    { id: "k23-s4", dariId: "p23-esp", pinAsal: "GPIO3", keId: "p23-gps", pinTujuan: "PPS", warna: "#ec4899", titikSiku: [] },
-    { id: "k23-s5", dariId: "p23-esp", pinAsal: "GPIO4", keId: "p23-gps", pinTujuan: "TXD", warna: "#f97316", titikSiku: [] },
-    { id: "k23-s6", dariId: "p23-esp", pinAsal: "GPIO5", keId: "p23-gps", pinTujuan: "RXD", warna: "#eab308", titikSiku: [] },
+    // === JALUR GPS NEO-6M (PINK, ORANYE, KUNING) — LEWAT BAWAH ESP32-C6 ===
+    { id: "k23-s4", dariId: "p23-esp", pinAsal: "GPIO3", keId: "p23-gps", pinTujuan: "PPS", warna: "#ec4899", titikSiku: [{ x: 212, y: 362 }, { x: 590, y: 362 }] },
+    { id: "k23-s5", dariId: "p23-esp", pinAsal: "GPIO4", keId: "p23-gps", pinTujuan: "TXD", warna: "#f97316", titikSiku: [{ x: 200, y: 374 }, { x: 638, y: 374 }] },
+    { id: "k23-s6", dariId: "p23-esp", pinAsal: "GPIO5", keId: "p23-gps", pinTujuan: "RXD", warna: "#eab308", titikSiku: [{ x: 188, y: 386 }, { x: 614, y: 386 }] },
   ],
   kodePerMcu: {
     "p23-esp": `// [C++ ARDUINO] PROYEK #23: NODE RELAY 2-10 ESP32-C6 (TANPA SENSOR NPK)
