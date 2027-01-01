@@ -431,6 +431,7 @@ const ARDUINO_PINS_BAWAH: Omit<TitikPinFisik, "x" | "y" | "sisi" | "nomorPin">[]
 ];
 
 export function ambilLayoutFisikKomponen(tipe: string): LayoutFisikKomponen {
+  const layoutBima = ambilLayoutBimaHardware(tipe); if (layoutBima) return layoutBima;
   const raspiLayout = ambilLayoutRaspiVision(tipe);
   if (raspiLayout) return raspiLayout;
   const dfrobotLayout = ambilLayoutDfrobotWater(tipe);
