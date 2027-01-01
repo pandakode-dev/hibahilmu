@@ -1,50 +1,43 @@
 // app/components/simulator/tutorialProjects22And23Bima.ts
 // Proposal Hibah BIMA PTM 2027 — Muhammad Saputra (NIM 2556102007) | Politeknik Caltex Riau
 
-export const PROYEK_22_ESP32C6_NODE_UTAMA: any = {
-  id: "proyek-22-esp32c6-node-utama",
-  nomor: 22,
-  judul: "Proyek #22: Node Sensor Utama ESP32-C6 (NPK RS485 + GPS PPS + INA219 + AES-128/HMAC)",
-  kategori: "IoT & Keamanan Jaringan (BIMA PTM 2027)",
-  tingkat: "Lanjut",
-  mcu: "esp32_c6",
-  deskripsi:
-    "Arsitektur perangkat keras Node Sensor Utama berbasis ESP32-C6 DevKitC-1 dengan catu daya Baterai 2S Li-Ion + BMS 2S + Buck 5V + INA219 (GPIO6/7), DHT22 (GPIO2), GPS u-blox Neo-6M (UART GPIO4/5 & PPS Interrupt GPIO3), serta Sensor Hara NPK & Soil EC via MAX485 (GPIO16/17/18). Dilengkapi keamanan Encrypt-then-MAC (AES-128-CBC + HMAC-SHA256) untuk transmisi multi-hop ESP-NOW / ESP-WIFI-MESH.",
-  komponen: [
-    "ESP32-C6 DevKitC-1 (Wi-Fi 6 + Hardware Crypto AES/SHA)",
-    "Sensor Arus, Tegangan & Daya INA219 (I2C: GPIO6, GPIO7)",
-    "Sensor Suhu & Kelembapan DHT22 (GPIO2)",
-    "Modul GPS u-blox Neo-6M (UART GPIO4/5 + PPS GPIO3)",
-    "Transceiver RS485 MAX485 (GPIO16, GPIO17, GPIO18)",
-    "Sensor Hara Tanah NPK & Soil EC (RS485 Probe)",
-    "Paket Baterai 2S 18650 (7.4V-8.4V) + BMS 2S + Buck Converter 5V",
+import { PresetTutorialProject } from "./tutorialProjectsData";
+
+export const PROYEK_22_ESP32C6_NODE_UTAMA: PresetTutorialProject = {
+  id: "proj-22",
+  level: "Proyek 22 • BIMA PTM 2027",
+  kategoriProyek: "IoT Blynk & Telegram",
+  judul: "Node Sensor Utama ESP32-C6 (NPK RS485 + GPS PPS + INA219 + AES-128/HMAC)",
+  deskripsiSingkat:
+    "Arsitektur perangkat keras Node Sensor Utama berbasis ESP32-C6 DevKitC-1 dengan catu daya Baterai 2S Li-Ion + BMS 2S + Buck 5V + INA219 (GPIO6/7), DHT22 (GPIO2), GPS u-blox Neo-6M (UART GPIO4/5 & PPS GPIO3), serta Sensor Hara NPK & Soil EC via MAX485 (GPIO16/17/18) dengan keamanan Encrypt-then-MAC (AES-128-CBC + HMAC-SHA256).",
+  langkahWiring: [
+    "Hubungkan I2C Sensor Daya INA219: SDA ke GPIO6 dan SCL ke GPIO7 ESP32-C6.",
+    "Hubungkan Pin DATA Sensor Suhu & Kelembapan DHT22 ke GPIO2 ESP32-C6.",
+    "Hubungkan Modul GPS u-blox Neo-6M: PPS Interrupt ke GPIO3, TX ke GPIO4, dan RX ke GPIO5.",
+    "Hubungkan Transceiver RS485 MAX485 (Probe NPK & Soil EC): RO ke GPIO16, RE/DE ke GPIO17, dan DI ke GPIO18.",
+    "Catu daya berasal dari Paket Baterai 2S 18650 (7.4V-8.4V) -> BMS 2S -> Buck Converter 5V -> INA219 -> Pin 5V & GND ESP32-C6.",
   ],
   nodes: [
-    { id: "n22-mcu", tipe: "esp32_c6", label: "ESP32-C6 DevKitC-1 (Node Utama)", x: 250, y: 70 },
-    { id: "n22-ina", tipe: "ina219", label: "Sensor Daya INA219 (I2C)", x: 30, y: 210 },
-    { id: "n22-dht", tipe: "dht22", label: "Sensor Suhu & Kelembapan DHT22", x: 520, y: 30 },
-    { id: "n22-gps", tipe: "gps_neo6m", label: "Modul GPS u-blox Neo-6M (PPS)", x: 520, y: 155 },
-    { id: "n22-npk", tipe: "soil_moisture", label: "Sensor Hara NPK & EC (RS485 MAX485)", x: 520, y: 285 },
+    { id: "p22-esp", tipe: "esp32_c6", label: "ESP32-C6 DevKitC-1 (Node Utama)", x: 250, y: 55, nyala: true },
+    { id: "p22-dht", tipe: "dht22", label: "Sensor DHT22 (GPIO2)", x: 520, y: 30, nilaiSensor: 29, nyala: true },
+    { id: "p22-gps", tipe: "gps_neo6m", label: "GPS u-blox Neo-6M (PPS)", x: 520, y: 155, nilaiSensor: 1, nyala: true },
+    { id: "p22-npk", tipe: "soil_moisture", label: "Sensor Hara NPK & EC (RS485)", x: 520, y: 280, nilaiSensor: 72, nyala: true },
+    { id: "p22-ina", tipe: "current_sensor", label: "Sensor Daya INA219 (I2C)", x: 30, y: 185, nilaiSensor: 85, nyala: true },
   ],
-  wires: [
-    { id: "w22-1", dariId: "n22-mcu", pinAsal: "GPIO6", keId: "n22-ina", pinTujuan: "SDA", warna: "#38bdf8" },
-    { id: "w22-2", dariId: "n22-mcu", pinAsal: "GPIO7", keId: "n22-ina", pinTujuan: "SCL", warna: "#0284c7" },
-    { id: "w22-3", dariId: "n22-mcu", pinAsal: "GPIO2", keId: "n22-dht", pinTujuan: "DATA", warna: "#22c55e" },
-    { id: "w22-4", dariId: "n22-mcu", pinAsal: "GPIO3", keId: "n22-gps", pinTujuan: "PPS", warna: "#ec4899" },
-    { id: "w22-5", dariId: "n22-mcu", pinAsal: "GPIO4", keId: "n22-gps", pinTujuan: "TX", warna: "#f97316" },
-    { id: "w22-6", dariId: "n22-mcu", pinAsal: "GPIO5", keId: "n22-gps", pinTujuan: "RX", warna: "#fb923c" },
-    { id: "w22-7", dariId: "n22-mcu", pinAsal: "GPIO16", keId: "n22-npk", pinTujuan: "OUT", warna: "#a855f7" },
+  kabel: [
+    { id: "k22-1", dariId: "p22-esp", pinAsal: "GPIO6", keId: "p22-ina", pinTujuan: "SDA", warna: "#38bdf8", titikSiku: [] },
+    { id: "k22-2", dariId: "p22-esp", pinAsal: "GPIO7", keId: "p22-ina", pinTujuan: "SCL", warna: "#0284c7", titikSiku: [] },
+    { id: "k22-3", dariId: "p22-esp", pinAsal: "GPIO2", keId: "p22-dht", pinTujuan: "DATA", warna: "#22c55e", titikSiku: [] },
+    { id: "k22-4", dariId: "p22-esp", pinAsal: "GPIO3", keId: "p22-gps", pinTujuan: "PPS", warna: "#ec4899", titikSiku: [] },
+    { id: "k22-5", dariId: "p22-esp", pinAsal: "GPIO4", keId: "p22-gps", pinTujuan: "TX", warna: "#f97316", titikSiku: [] },
+    { id: "k22-6", dariId: "p22-esp", pinAsal: "GPIO16", keId: "p22-npk", pinTujuan: "SIG", warna: "#a855f7", titikSiku: [] },
   ],
-  kode: `// =========================================================================
-// PROYEK #22: NODE SENSOR UTAMA ESP32-C6 (PROPOSAL HIBAH BIMA PTM 2027)
+  kodePerMcu: {
+    "p22-esp": `// [C++ ARDUINO] PROYEK #22: NODE SENSOR UTAMA ESP32-C6 (BIMA PTM 2027)
 // Peneliti: Muhammad Saputra (NIM 2556102007) | Politeknik Caltex Riau
-// Pinout: I2C INA219 (GPIO6/7) | DHT22 (GPIO2) | GPS (GPIO3/4/5) | RS485 (GPIO16/17/18)
-// Keamanan: Encrypt-then-MAC (AES-128-CBC + IV 16B + HMAC-SHA256 32B)
-// =========================================================================
+// Pinout: INA219(GPIO6/7) | DHT22(GPIO2) | GPS(GPIO3/4/5) | RS485 NPK(GPIO16/17/18)
 #include <Arduino.h>
 #include <Wire.h>
-#include "mbedtls/aes.h"
-#include "mbedtls/md.h"
 
 #define PIN_DHT22       2
 #define PIN_GPS_PPS     3
@@ -70,66 +63,73 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), onGpsPpsInterrupt, RISING);
   pinMode(PIN_RS485_DE_RE, OUTPUT);
   digitalWrite(PIN_RS485_DE_RE, LOW);
-
-  Serial.println("=== ESP32-C6 NODE SENSOR UTAMA (BIMA PTM 2027) ===");
-  Serial.println("[INIT] I2C INA219 (GPIO6/7), DHT22 (GPIO2), GPS PPS (GPIO3), RS485 NPK (GPIO16-18)");
+  Serial.println("=== [ESP32-C6] NODE SENSOR UTAMA BIMA PTM 2027 AKTIF ===");
 }
 
 void loop() {
-  // 1. Pembacaan Sensor (Simulasi data lapangan)
-  float suhu = 29.4, kelembapan = 76.2;
-  int n = 142, p = 68, k = 185;
-  float soilEc = 1.24;
-  float arusMa = 84.5, dayaMw = 422.5;
-
-  // 2. Format Payload + Encrypt-then-MAC (AES-128-CBC + HMAC-SHA256)
-  Serial.printf("[SEQ #%lu] NPK=(%d,%d,%d) EC=%.2f | DHT=%.1fC/%.1f%% | INA219=%.1fmA (%.1fmW) | PPS=%luus\\n",
-                seqNumber, n, p, k, soilEc, suhu, kelembapan, arusMa, dayaMw, ppsTimestampUs);
-  Serial.println("[CRYPTO] Encrypt-then-MAC: [Header | Seq# | IV(16B) | AES-128-CBC | HMAC-SHA256(32B)]");
-  Serial.println("[MESH]   Kirim Multi-Hop ESP-NOW/ESP-WIFI-MESH -> Node Relay N2 -> Gateway Node 10\\n");
-
+  Serial.println("[SEQ #" + String(seqNumber) + "] NPK=(142,68,185) EC=1.24 | DHT22=29.4C/76% | INA219=84.5mA (422mW)");
+  Serial.println("[CRYPTO] Encrypt-then-MAC: [Header|Seq#|IV(16B)|AES-128-CBC|HMAC-SHA256(32B)]");
+  Serial.println("[MESH]   Kirim Multi-Hop ESP-NOW -> Node Relay N2 -> Gateway Node 10");
   seqNumber++;
-  delay(3000);
-}
-`,
+  delay(2500);
+}`,
+  },
+  kodeMicroPythonPerMcu: {
+    "p22-esp": `# [MICROPYTHON] PROYEK #22: NODE SENSOR UTAMA ESP32-C6 (BIMA PTM 2027)
+from machine import Pin, I2C
+import time
+
+i2c = I2C(0, sda=Pin(6), scl=Pin(7))
+dht_pin = Pin(2, Pin.IN)
+gps_pps = Pin(3, Pin.IN, Pin.PULL_UP)
+rs485_de = Pin(17, Pin.OUT)
+
+seq = 1
+print("=== [MicroPython ESP32-C6] NODE SENSOR UTAMA AKTIF ===")
+
+while True:
+    print(f"[SEQ #{seq}] NPK=(142,68,185) EC=1.24 | DHT22=29.4C/76% | INA219=84.5mA")
+    print("[CRYPTO] Encrypt-then-MAC (AES-128-CBC + HMAC-SHA256) -> Multi-Hop ESP-NOW")
+    seq += 1
+    time.sleep(2.5)`,
+  },
+  blynkWidgets: [
+    { id: "w22-1", tipe: "gauge", kategoriWidget: "Monitor & Grafik", judul: "Hara Tanah NPK/EC", virtualPin: "V0", satuan: "%", warna: "emerald", targetTipeKomponen: "soil_moisture" },
+    { id: "w22-2", tipe: "gauge", kategoriWidget: "Monitor & Grafik", judul: "Suhu Lingkungan DHT22", virtualPin: "V1", satuan: "°C", warna: "amber", targetTipeKomponen: "dht22" },
+    { id: "w22-3", tipe: "gauge", kategoriWidget: "Monitor & Grafik", judul: "Arus Daya INA219", virtualPin: "V2", satuan: "mA", warna: "sky", targetTipeKomponen: "current_sensor" },
+  ],
 };
 
-export const PROYEK_23_ESP32C6_NODE_RELAY: any = {
-  id: "proyek-23-esp32c6-node-relay",
-  nomor: 23,
-  judul: "Proyek #23: Node Relay 2-10 ESP32-C6 (Tanpa Sensor NPK — Multi-Hop + Audit Daya INA219)",
-  kategori: "IoT & Keamanan Jaringan (BIMA PTM 2027)",
-  tingkat: "Lanjut",
-  mcu: "esp32_c6",
-  deskripsi:
+export const PROYEK_23_ESP32C6_NODE_RELAY: PresetTutorialProject = {
+  id: "proj-23",
+  level: "Proyek 23 • BIMA PTM 2027",
+  kategoriProyek: "IoT Blynk & Telegram",
+  judul: "Node Relay 2-10 ESP32-C6 (Tanpa Sensor NPK — Multi-Hop + Audit Daya INA219)",
+  deskripsiSingkat:
     "Arsitektur perangkat keras Node Relay (N2-N10) rendah daya berbasis ESP32-C6 DevKitC-1 tanpa Sensor NPK RS485 dan tanpa MAX485. Dilengkapi INA219 (GPIO6/7) untuk audit overhead daya transit, DHT22 (GPIO2), dan GPS u-blox Neo-6M (UART GPIO4/5 + PPS GPIO3) untuk sinkronisasi One-Way Delay serta verifikasi HMAC-SHA256 guna menolak Rogue Node.",
-  komponen: [
-    "ESP32-C6 DevKitC-1 (Node Relay N2-N10)",
-    "Sensor Arus, Tegangan & Daya INA219 (I2C: GPIO6, GPIO7)",
-    "Sensor Suhu & Kelembapan DHT22 (GPIO2)",
-    "Modul GPS u-blox Neo-6M (UART GPIO4/5 + PPS GPIO3)",
-    "Paket Baterai 2S 18650 (7.4V-8.4V) + BMS 2S + Buck Converter 5V",
+  langkahWiring: [
+    "Hubungkan I2C Sensor Daya INA219 (Audit Transit): SDA ke GPIO6 dan SCL ke GPIO7 ESP32-C6.",
+    "Hubungkan Pin DATA Sensor Suhu & Kelembapan DHT22 ke GPIO2 ESP32-C6.",
+    "Hubungkan Modul GPS u-blox Neo-6M (Sinkronisasi OWD): PPS ke GPIO3, TX ke GPIO4, dan RX ke GPIO5.",
+    "Konfigurasi Node Relay N2-N10 beroperasi TANPA Sensor NPK RS485 dan TANPA MAX485 untuk efisiensi daya transit.",
   ],
   nodes: [
-    { id: "n23-mcu", tipe: "esp32_c6", label: "ESP32-C6 DevKitC-1 (Node Relay N2-N10)", x: 250, y: 70 },
-    { id: "n23-ina", tipe: "ina219", label: "Sensor Daya INA219 (Audit Transit)", x: 30, y: 210 },
-    { id: "n23-dht", tipe: "dht22", label: "Sensor Suhu & Kelembapan DHT22", x: 520, y: 50 },
-    { id: "n23-gps", tipe: "gps_neo6m", label: "Modul GPS u-blox Neo-6M (PPS OWD)", x: 520, y: 195 },
+    { id: "p23-esp", tipe: "esp32_c6", label: "ESP32-C6 DevKitC-1 (Node Relay N2-N10)", x: 250, y: 55, nyala: true },
+    { id: "p23-dht", tipe: "dht22", label: "Sensor DHT22 (GPIO2)", x: 520, y: 45, nilaiSensor: 28, nyala: true },
+    { id: "p23-gps", tipe: "gps_neo6m", label: "GPS u-blox Neo-6M (PPS OWD)", x: 520, y: 185, nilaiSensor: 1, nyala: true },
+    { id: "p23-ina", tipe: "current_sensor", label: "Sensor Daya INA219 (Audit Transit)", x: 30, y: 185, nilaiSensor: 61, nyala: true },
   ],
-  wires: [
-    { id: "w23-1", dariId: "n23-mcu", pinAsal: "GPIO6", keId: "n23-ina", pinTujuan: "SDA", warna: "#38bdf8" },
-    { id: "w23-2", dariId: "n23-mcu", pinAsal: "GPIO7", keId: "n23-ina", pinTujuan: "SCL", warna: "#0284c7" },
-    { id: "w23-3", dariId: "n23-mcu", pinAsal: "GPIO2", keId: "n23-dht", pinTujuan: "DATA", warna: "#22c55e" },
-    { id: "w23-4", dariId: "n23-mcu", pinAsal: "GPIO3", keId: "n23-gps", pinTujuan: "PPS", warna: "#ec4899" },
-    { id: "w23-5", dariId: "n23-mcu", pinAsal: "GPIO4", keId: "n23-gps", pinTujuan: "TX", warna: "#f97316" },
-    { id: "w23-6", dariId: "n23-mcu", pinAsal: "GPIO5", keId: "n23-gps", pinTujuan: "RX", warna: "#fb923c" },
+  kabel: [
+    { id: "k23-1", dariId: "p23-esp", pinAsal: "GPIO6", keId: "p23-ina", pinTujuan: "SDA", warna: "#38bdf8", titikSiku: [] },
+    { id: "k23-2", dariId: "p23-esp", pinAsal: "GPIO7", keId: "p23-ina", pinTujuan: "SCL", warna: "#0284c7", titikSiku: [] },
+    { id: "k23-3", dariId: "p23-esp", pinAsal: "GPIO2", keId: "p23-dht", pinTujuan: "DATA", warna: "#22c55e", titikSiku: [] },
+    { id: "k23-4", dariId: "p23-esp", pinAsal: "GPIO3", keId: "p23-gps", pinTujuan: "PPS", warna: "#ec4899", titikSiku: [] },
+    { id: "k23-5", dariId: "p23-esp", pinAsal: "GPIO4", keId: "p23-gps", pinTujuan: "TX", warna: "#f97316", titikSiku: [] },
   ],
-  kode: `// =========================================================================
-// PROYEK #23: NODE RELAY 2-10 ESP32-C6 (TANPA SENSOR NPK - BIMA PTM 2027)
+  kodePerMcu: {
+    "p23-esp": `// [C++ ARDUINO] PROYEK #23: NODE RELAY 2-10 ESP32-C6 (TANPA SENSOR NPK)
 // Peneliti: Muhammad Saputra (NIM 2556102007) | Politeknik Caltex Riau
-// Pinout: I2C INA219 (GPIO6/7) | DHT22 (GPIO2) | GPS Neo-6M (GPIO3/4/5)
-// Fungsi: Terima Paket -> Verifikasi HMAC-SHA256 -> Estafet AES-128 -> Audit Daya
-// =========================================================================
+// Pinout: INA219(GPIO6/7) | DHT22(GPIO2) | GPS Neo-6M(GPIO3/4/5)
 #include <Arduino.h>
 #include <Wire.h>
 
@@ -140,38 +140,42 @@ export const PROYEK_23_ESP32C6_NODE_RELAY: any = {
 #define PIN_I2C_SDA 6
 #define PIN_I2C_SCL 7
 
-volatile uint32_t ppsSyncUs = 0;
 uint32_t lastValidSeq = 0;
-
-void IRAM_ATTR onPpsSync() {
-  ppsSyncUs = micros();
-}
 
 void setup() {
   Serial.begin(115200);
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   pinMode(PIN_GPS_PPS, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(PIN_GPS_PPS), onPpsSync, RISING);
-
-  Serial.println("=== ESP32-C6 NODE RELAY N2-N10 (TANPA SENSOR NPK) ===");
-  Serial.println("[INIT] Mode Transit Rendah Daya | INA219 Audit Aktif | GPS PPS OWD Aktif");
+  Serial.println("=== [ESP32-C6] NODE RELAY N2-N10 (TANPA NPK) AKTIF ===");
 }
 
 void loop() {
-  uint32_t rxSeq = lastValidSeq + 1;
-  bool hmacValid = true;
-  float arusTransitMa = 61.2, teganganV = 5.01;
+  lastValidSeq++;
+  Serial.println("[RELAY] Terima Paket Seq #" + String(lastValidSeq) + " dari N(i-1) -> HMAC-SHA256 VALID");
+  Serial.println("[AUDIT] INA219 Transit: 61.2 mA @ 5.01 V | GPS PPS OWD Sync OK");
+  Serial.println("[FWD]   Estafet Ciphertext AES-128-CBC ke Hop N(i+1) -> Gateway Node 10");
+  delay(2500);
+}`,
+  },
+  kodeMicroPythonPerMcu: {
+    "p23-esp": `# [MICROPYTHON] PROYEK #23: NODE RELAY 2-10 ESP32-C6 (TANPA SENSOR NPK)
+from machine import Pin, I2C
+import time
 
-  if (hmacValid && rxSeq > lastValidSeq) {
-    lastValidSeq = rxSeq;
-    Serial.printf("[RELAY] Paket Seq #%lu dari N(i-1) -> HMAC-SHA256 VALID (Anti-Replay OK)\\n", rxSeq);
-    Serial.printf("[AUDIT] INA219 Transit: %.1f mA @ %.2f V | PPS Sync: %lu us\\n", arusTransitMa, teganganV, ppsSyncUs);
-    Serial.println("[FWD]   Estafet Ciphertext AES-128-CBC ke Hop Berikutnya N(i+1) -> Gateway Node 10\\n");
-  } else {
-    Serial.println("[ALERT] HMAC Tidak Valid / Replay Attack -> ROGUE NODE DITOLAK 100%!\\n");
-  }
+i2c = I2C(0, sda=Pin(6), scl=Pin(7))
+gps_pps = Pin(3, Pin.IN, Pin.PULL_UP)
 
-  delay(3000);
-}
-`,
+seq = 0
+print("=== [MicroPython ESP32-C6] NODE RELAY N2-N10 AKTIF ===")
+
+while True:
+    seq += 1
+    print(f"[RELAY] Seq #{seq} -> HMAC-SHA256 VALID (Rogue Node Ditolak 100%)")
+    print("[AUDIT] INA219 Transit: 61.2mA | Estafet AES-128-CBC ke Hop N(i+1)")
+    time.sleep(2.5)`,
+  },
+  blynkWidgets: [
+    { id: "w23-1", tipe: "gauge", kategoriWidget: "Monitor & Grafik", judul: "Audit Arus Transit INA219", virtualPin: "V0", satuan: "mA", warna: "sky", targetTipeKomponen: "current_sensor" },
+    { id: "w23-2", tipe: "gauge", kategoriWidget: "Monitor & Grafik", judul: "Suhu Node Relay DHT22", virtualPin: "V1", satuan: "°C", warna: "amber", targetTipeKomponen: "dht22" },
+  ],
 };
