@@ -1,4 +1,5 @@
 "use client";
+import { apakahBimaHardware, VisualBimaHardware } from "./BimaHardwareVisuals";
 
 import React from "react";
 
@@ -170,6 +171,10 @@ export const VisualKomponenRealistis: React.FC<{
   ukuran = "kanvas",
 }) => {
   const isIkon = ukuran === "ikon";
+
+  if (apakahBimaHardware(tipe)) {
+    return <VisualBimaHardware tipe={tipe} nilaiSensor={nilaiSensor} nyala={nyala} ukuran={ukuran} />;
+  }
 
   if (tipe === "resistor") {
     return (
