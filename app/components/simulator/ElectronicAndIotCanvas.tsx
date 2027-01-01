@@ -1,4 +1,5 @@
 "use client";
+import { apakahBimaHardware, VisualBimaHardware } from "./BimaHardwareVisuals";
 import { FullscreenAndScreenshotControls } from "./CanvasFullscreenAndScreenshotBar";
 import { hitungKoordinatKanvasPresisi, cariPinTerdekatUntukSnap, snapHalusKeGrid } from "./canvasInteractionHelpers";
 

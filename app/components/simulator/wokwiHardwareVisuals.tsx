@@ -1,4 +1,5 @@
 "use client";
+import { apakahBimaHardware, VisualBimaHardware } from "./BimaHardwareVisuals";
 
 import React from "react";
 import * as WokwiMainCanvas from "./ElectronicAndIotCanvas";
