@@ -1470,7 +1470,7 @@ void loop() {
                 type="button"
                 onClick={handleUndoKanvas}
                 disabled={riwayatUndo.length === 0}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-35 text-amber-300 font-black flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-35 bg-slate-900/95 text-amber-300 font-black px-1.5 py-0.5 rounded shadow-sm flex items-center gap-1 cursor-pointer"
               >
                 <Undo2 className="w-3.5 h-3.5" /> Undo ({riwayatUndo.length})
               </button>
